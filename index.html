@@ -117,7 +117,7 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 <div class="cob"><div class="lbl">Perfumes pedidos</div><div class="v" id="hpd">0</div></div></div></div>
 <div id="hs-e" style="display:none"><div class="lbl">Perfumes</div>
 <div class="stats"><div><div class="tot" id="heo">0 oz</div><div class="sub" id="hen"></div></div>
-<div class="cob"><div class="lbl">Agotados (0 oz)</div><div class="v" id="hel">0</div></div></div></div>
+<div class="cob"><div class="lbl">Costo total</div><div class="v" id="hel">0</div></div></div></div>
 <div id="hs-i" style="display:none"><div class="lbl" id="gd"></div><div class="tot" id="gt" style="font-size:32px">Hola</div></div>
 <div id="hs-hi" style="display:none"><div class="lbl">Historial</div>
 <div class="stats"><div><div class="tot" id="hhn">0</div><div class="sub">registros</div></div>
@@ -163,7 +163,7 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 <div class="acts" style="padding:0 14px 6px"><button id="xnl">+ Nueva lista</button><button class="g" id="xdl">Duplicar</button><button class="g" id="xrn">Renombrar</button><button class="g" id="xbl">Borrar lista</button></div>
 <div class="add2">
 <input id="xn" placeholder="Nombre del perfume" autocomplete="off" autocorrect="off" enterkeyhint="next">
-<input id="xo" class="s" placeholder="Oz" inputmode="decimal" enterkeyhint="done">
+<input id="xo" class="s" placeholder="Cant." inputmode="decimal" enterkeyhint="done"><select id="xu" style="flex:0 0 auto"><option value="oz">oz</option><option value="cu">1/4</option></select>
 <button id="xa">Agregar</button>
 </div>
 <div class="bar"><input id="xs" type="search" placeholder="Buscar perfume, marca…"><select id="xsr"><option value="n">A–Z</option><option value="m">Menos stock</option><option value="M">Más stock</option><option value="e">Estado</option></select></div>
@@ -186,6 +186,10 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 <div class="fld"><label>Color de acento</label><div class="sw" id="asw"></div></div>
 <div class="fld"><label>Métodos de pago (separados por coma)</label><input id="amp"></div>
 <div class="fld"><label>Contacto / WhatsApp del negocio</label><input id="atel" inputmode="tel"></div>
+<div class="fld"><label>Costo por onza (suplidor)</label><input id="acoz" inputmode="numeric" placeholder="300"></div>
+<div class="fld"><label>Costo por cuarto (1/4)</label><input id="accu" inputmode="numeric" placeholder="1,500"></div>
+<div class="fld"><label>Onzas que trae un cuarto</label><input id="acuo" inputmode="decimal" placeholder="8"></div>
+<div class="sub" id="acuh" style="margin-top:-4px"></div>
 
 <div class="fld"><label>Logo</label><div style="display:flex;gap:8px"><button class="g" id="alg">Elegir logo</button><button class="g" id="alx">Quitar</button></div></div>
 <div class="fld"><label>Bloqueo con PIN (4 a 6 números)</label><input id="ap" type="password" inputmode="numeric" placeholder="Vacío = no cambiar"></div>
@@ -198,7 +202,12 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 var KEY="cuentas-por-cobrar-v1";
 var CFG={};try{CFG=JSON.parse(localStorage.getItem("ajustes-v1")||"{}")||{}}catch(e){}
 CFG.n=CFG.n||"Maison Saldana";CFG.tg=CFG.tg||"Panel de gestión";CFG.cur=CFG.cur||"RD$";CFG.ac=CFG.ac||"gold";CFG.pin=CFG.pin||"";
-var CUR=CFG.cur;
+var CUR=CFG.cur;if(CFG.coz==null)CFG.coz=300;if(CFG.ccu==null)CFG.ccu=1500;if(!CFG.cuoz)CFG.cuoz=8;
+function un(r){return r&&r.u==="cu"?"cu":"oz"}
+function uq(q,u){return u==="cu"?fo(q)+(q===1?" cuarto":" cuartos"):fo(q)+" oz"}
+function upr(u){return u==="cu"?(CFG.ccu||0):(CFG.coz||0)}
+function uoz(q,u){return u==="cu"?q*(CFG.cuoz||8):q}
+function rd2(v){return Math.round(v*100)/100}
 var V1=[];try{var s0=localStorage.getItem(KEY);V1=s0?JSON.parse(s0):[]}catch(e){}if(!Array.isArray(V1))V1=[];
 var $=function(i){return document.getElementById(i)};
 var fmt=function(n){return Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})};
@@ -334,18 +343,19 @@ $("pcp").onclick=function(){
 /* ===== ESENCIAS ===== */
 function bst(r){var mn=r.mn||0;return r.o<=0?2:(mn&&r.o<=mn)?1:0}
 var BS=["Disponible","Inventario bajo","Agotado"];
-function hsE(){var t=0,l=0,b=0;E.forEach(function(r){t+=r.o;var k=bst(r);if(k===2)l++;else if(k===1)b++});$("heo").textContent=fo(t)+" oz";$("hen").textContent=E.length+" perfumes · "+cl().n+(b?" · "+b+" con inventario bajo":"");$("hel").textContent=l}
+function lsum(a){var t={oz:0,cu:0,c:0};a.forEach(function(r){var u=un(r),q=r.o||0;t[u]=rd2(t[u]+q);t.c=rd2(t.c+q*upr(u))});t.eq=rd2(t.oz+uoz(t.cu,"cu"));t.txt=fo(t.eq)+" oz"+(t.cu?" ("+uq(t.cu,"cu")+" = "+fo(uoz(t.cu,"cu"))+" oz"+(t.oz?" + "+fo(t.oz)+" oz sueltas":"")+")":"");return t}
+function hsE(){var l=0,b=0,t=lsum(E);E.forEach(function(r){var k=bst(r);if(k===2)l++;else if(k===1)b++});$("heo").textContent=fo(t.eq)+" oz";$("hen").textContent=E.length+" perfumes · "+cl().n+(t.cu?" · "+uq(t.cu,"cu"):"")+(l?" · "+l+" agotados":"")+(b?" · "+b+" con inventario bajo":"");$("hel").textContent=CUR+" "+fmt(t.c)}
 function adj(r,dv,tp){if(r.o+dv<0){toast("No hay suficiente inventario",1);return}r.o=Math.round((r.o+dv)*100)/100;mov(tp,r.n,dv,"manual","",cl().id);svE();rE()}
 function ei(r){
  var s=bst(r),d=mk("div","item"+(s===2?" low":"")),row=mk("div","row"),n=mk("b","n cn",r.n);
  n.style.padding="9px";n.onclick=function(){eS(r)};if(r.im){var mi=document.createElement("img");mi.src=r.im;mi.alt="";mi.style.cssText="width:44px;height:44px;border-radius:10px;object-fit:cover";row.appendChild(mi)}row.appendChild(n);row.appendChild(mk("span","st s"+[2,1,0][s],BS[s]));d.appendChild(row);
  d.appendChild(mk("div","sub pd6",[r.mr,r.ct,r.pv?CUR+" "+fmt(r.pv):"",r.mn?"mín. "+fo(r.mn)+" oz":""].filter(Boolean).join(" · ")||"Toca el nombre para editar"));
- var a=mk("div","acts"),q=mk("b","",fo(r.o)+" oz");q.style.cssText="font-size:20px;padding-right:8px";a.appendChild(q);
+ var a=mk("div","acts"),u=un(r),q=mk("b","",uq(r.o,u));q.style.cssText="font-size:20px;padding-right:4px";a.appendChild(q);if(upr(u)){var pc=mk("span","sub",CUR+" "+fmt(rd2(r.o*upr(u))));pc.style.paddingRight="8px";a.appendChild(pc)}
  var b1=mk("button","g","− 1"),b2=mk("button","g","+ 1");b1.onclick=function(){adj(r,-1,"Salida")};b2.onclick=function(){adj(r,1,"Entrada")};
  a.appendChild(b1);a.appendChild(b2);
  var bx=mk("button","g","Borrar");bx.style.cssText="margin-left:auto;color:var(--bad);border-color:var(--bad)";bx.setAttribute("aria-label","Borrar "+r.n);bx.onclick=function(){delE(r)};a.appendChild(bx);
  d.appendChild(a);return d}
-function delE(r){if(!confirm("¿Borrar "+r.n+" ("+fo(r.o)+" oz) de esta lista?"))return;
+function delE(r){if(!confirm("¿Borrar "+r.n+" ("+uq(r.o,un(r))+") de esta lista?"))return;
  var ix=E.indexOf(r),lid=cl().id;if(ix<0)return;E.splice(ix,1);svE();lg("inventario","Perfume eliminado",r.n,fo(r.o)+" oz · "+cl().n);rE();
  var e=$("ts");e.innerHTML="";e.appendChild(mk("span","",r.n+" borrado  "));var u=mk("button","g","Deshacer");u.style.cssText="padding:4px 10px;margin-left:6px";
  u.onclick=function(){if(cl().id===lid&&E.indexOf(r)<0){E.splice(Math.min(ix,E.length),0,r);svE();lg("inventario","Perfume restaurado",r.n,fo(r.o)+" oz");rE()}e.className="toast"};e.appendChild(u);
@@ -361,7 +371,7 @@ function addE(){
  var n=$("xn").value.trim();
  if(!n){$("xn").focus();return}
  n=askFix(n);
- E.push({id:eid++,n:n,o:oz($("xo").value)});svE();$("xn").value="";$("xo").value="";$("xs").value="";rE();$("xn").focus();
+ var it={id:eid++,n:n,o:oz($("xo").value)};if($("xu").value==="cu")it.u="cu";E.push(it);svE();$("xn").value="";$("xo").value="";$("xs").value="";rE();$("xn").focus();
 }
 $("xa").onclick=addE;
 $("xn").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("xo").focus()}};
@@ -374,22 +384,23 @@ $("xg").onclick=function(){
  var c=0;
  $("xt").value.split(/\n/).forEach(function(l){
   l=l.replace(/^\s*\d+[.)]\s+/,"").trim();
-  var m=l.match(/^(\d+(?:[.,]\d+)?)\s*oz\.?\s+(.+)$/i),nm,ov;
-  if(m){ov=m[1];nm=m[2]}else{m=l.match(/^(.*\S)\s+(\d+(?:[.,]\d+)?)\s*(?:oz)?$/i);if(m){nm=m[1];ov=m[2]}}
+  var m,nm,ov,cu=false;
+  if((m=l.match(/^(\d+(?:[.,]\d+)?\s*)?(?:1\/4|cuartos?)\s+(?:de\s+)?(.+)$/i))){ov=m[1]||"1";nm=m[2];cu=true}
+  else if((m=l.match(/^(.*?\S)\s+(?:[—–-]\s*)?(\d+(?:[.,]\d+)?\s*)?(?:1\/4|cuartos?)(?:\s*\(1\/4\))?$/i))){nm=m[1];ov=m[2]||"1";cu=true}
+  if(!cu)m=l.match(/^(\d+(?:[.,]\d+)?)\s*oz\.?\s+(.+)$/i);
+  if(cu){}else if(m){ov=m[1];nm=m[2]}else{m=l.match(/^(.*\S)\s+(\d+(?:[.,]\d+)?)\s*(?:oz)?$/i);if(m){nm=m[1];ov=m[2]}}
   if(!nm||/^(total|inventario)/i.test(l))return;
-  E.push({id:eid++,n:nm.trim().replace(/\s*[—–-]\s*$/,""),o:oz(ov)});c++;
+  var ni={id:eid++,n:nm.trim().replace(/\s*[—–-]\s*$/,""),o:oz(ov)};if(cu)ni.u="cu";E.push(ni);c++;
  });
  svE();rE();$("xc").onclick();alert(c+" perfumes agregados");
 };
-function xAgg(){var g={},o=[];E.forEach(function(r){var k=ck(r.n);if(!k)return;if(!g[k]){g[k]={n:r.n,o:0,nm:{}};o.push(g[k])}var e=g[k];e.o=Math.round((e.o+(r.o||0))*100)/100;e.nm[r.n]=(e.nm[r.n]||0)+1});
+function xAgg(){var g={},o=[];E.forEach(function(r){var k=ck(r.n);if(!k)return;k+="|"+un(r);if(!g[k]){g[k]={n:r.n,o:0,nm:{},u:un(r)};o.push(g[k])}var e=g[k];e.o=Math.round((e.o+(r.o||0))*100)/100;e.nm[r.n]=(e.nm[r.n]||0)+1});
  o.forEach(function(e){var b=e.n,c=0;for(var k in e.nm)if(e.nm[k]>c){c=e.nm[k];b=k}e.n=b});return o.sort(function(a,b){return nk(a.n).localeCompare(nk(b.n))})}
 $("xcp").onclick=function(){
- var txt="LISTA DE "+CFG.n.toUpperCase()+"\n"+new Date().toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})+"\n\n",t=0;
- var g={},o=[],rep0=0;E.forEach(function(r){var k=nk(r.n);if(!k)return;if(!g[k]){g[k]={n:r.n,o:0,c:0,nm:{}};o.push(g[k])}var e=g[k];e.o=Math.round((e.o+(r.o||0))*100)/100;e.c++;e.nm[r.n]=(e.nm[r.n]||0)+1;if(e.c>1)rep0++});
- o.forEach(function(e){var b=e.n,c=0;for(var k in e.nm)if(e.nm[k]>c){c=e.nm[k];b=k}e.n=b});
- o.sort(function(a,b){return nk(a.n).localeCompare(nk(b.n))}).forEach(function(e,i){t+=e.o;txt+=(i+1)+". "+e.n+" — "+fo(e.o)+" oz\n"});
- txt+="\nTOTAL: "+fo(Math.round(t*100)/100)+" oz";copy(txt,$("xcp"),"Copiar lista");
- if(rep0)toast(rep0+(rep0>1?" perfumes repetidos se sumaron":" perfume repetido se sumó")+" en la lista");
+ var a=xAgg(),t=lsum(a),n0=E.filter(function(r){return nk(r.n)}).length,rep0=n0-a.length,txt="LISTA DE "+CFG.n.toUpperCase()+"\n"+new Date().toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})+"\n\n";
+ a.forEach(function(e,i){var c=rd2(e.o*upr(e.u));txt+=(i+1)+". "+e.n+" — "+uq(e.o,e.u)+(c?" — "+CUR+" "+fmt(c):"")+"\n"});
+ txt+="\nTOTAL: "+t.txt+(t.c?"\nTOTAL A PAGAR: "+CUR+" "+fmt(t.c):"");copy(txt,$("xcp"),"Copiar lista");
+ if(rep0>0)toast(rep0+(rep0>1?" perfumes repetidos se sumaron":" perfume repetido se sumó")+" en la lista");
 };
 
 /* ===== LISTAS DE PERFUMES ===== */
@@ -727,11 +738,11 @@ function applyCfg(){var c=ACS[CFG.ac]||ACS.gold,r=document.documentElement.style
 function svCfg(){try{localStorage.setItem("ajustes-v1",JSON.stringify(CFG))}catch(e){}}
 function hp(s){var h=5381;s="ms:"+s;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
 function swat(){var W=$("asw");W.innerHTML="";Object.keys(ACS).forEach(function(k){var b=mk("button",k===CFG.ac?"on":"");b.style.background=ACS[k][0];b.setAttribute("aria-label",k);b.onclick=function(){CFG.ac=k;applyCfg();swat()};W.appendChild(b)})}
-$("gear").onclick=function(){$("an").value=CFG.n;$("at").value=CFG.tg;$("acu").value=CFG.cur;$("amp").value=CFG.mp.join(", ");$("atel").value=CFG.tel;$("ap").value="";swat();$("aj").style.display="flex"};
+$("gear").onclick=function(){$("an").value=CFG.n;$("at").value=CFG.tg;$("acu").value=CFG.cur;$("amp").value=CFG.mp.join(", ");$("atel").value=CFG.tel;$("acoz").value=fmt(CFG.coz);$("accu").value=fmt(CFG.ccu);$("acuo").value=fo(CFG.cuoz);cuh();$("ap").value="";swat();$("aj").style.display="flex"};
 $("acx").onclick=function(){$("aj").style.display="none"};
 $("apx").onclick=function(){CFG.pin="";svCfg();alert("PIN quitado")};
 $("ag").onclick=function(){
- CFG.n=$("an").value.trim()||CFG.n;CFG.tg=$("at").value.trim();CFG.cur=$("acu").value.trim()||"RD$";CFG.mp=$("amp").value.split(",").map(function(x){return x.trim()}).filter(Boolean);if(!CFG.mp.length)CFG.mp=["Efectivo","Transferencia","Otro"];CFG.tel=$("atel").value.trim();
+ CFG.n=$("an").value.trim()||CFG.n;CFG.tg=$("at").value.trim();CFG.cur=$("acu").value.trim()||"RD$";CFG.mp=$("amp").value.split(",").map(function(x){return x.trim()}).filter(Boolean);if(!CFG.mp.length)CFG.mp=["Efectivo","Transferencia","Otro"];CFG.tel=$("atel").value.trim();CFG.coz=num($("acoz").value);CFG.ccu=num($("accu").value);CFG.cuoz=oz($("acuo").value)||8;
  var v=$("ap").value.replace(/\D/g,"");
  if($("ap").value!==""){if(v.length<4||v.length>6){alert("El PIN debe tener de 4 a 6 números");return}CFG.pin=hp(v)}
  svCfg();try{location.reload()}catch(e){}};
@@ -752,7 +763,7 @@ function fprod(n){var k=nk(n),i,j;for(i=0;i<cl().items.length;i++)if(nk(cl().ite
  for(j=0;j<LS.length;j++)for(i=0;i<LS[j].items.length;i++)if(nk(LS[j].items[i].n)===k)return{l:LS[j],r:LS[j].items[i]};return null}
 function mov(tp,n,a,nt,ref,lid){MV.push({id:uid(),t:Date.now(),tp:tp,n:n,a:a,nt:nt||"",ref:ref||"",lid:lid});sv("movs-v1",MV);lg("inventario",tp,n,(a>0?"+":"")+fo(a)+" oz"+(ref?" · "+ref:"")+(nt?" · "+nt:""))}
 function invPlan(r){var mv=[],w=[];r.i.forEach(function(it){if(!it.p)return;var f=fprod(it.p);if(!f){w.push(it.p+" no está en el inventario");return}
- var need=Math.round(it.q*100)/100,ap=Math.min(need,f.r.o);if(ap<need)w.push(it.p+": faltan "+fo(need-ap)+" oz");mv.push({f:f,ap:ap})});return{mv:mv,w:w}}
+ var need=f.r.u==="cu"?Math.round(it.q/(CFG.cuoz||8)*1000)/1000:Math.round(it.q*100)/100,ap=Math.min(need,f.r.o);if(ap<need)w.push(it.p+": faltan "+fo(need-ap)+" oz");mv.push({f:f,ap:ap})});return{mv:mv,w:w}}
 function applyInv(r,pl){if(r.inv)return;r.inv=[];pl.mv.forEach(function(m){if(m.ap>0){m.f.r.o=Math.round((m.f.r.o-m.ap)*100)/100;r.inv.push({lid:m.f.l.id,pid:m.f.r.id,a:m.ap});mov("Venta",m.f.r.n,-m.ap,"",r.no,m.f.l.id)}});sv("listas-perfumes-v1",LS)}
 function revInv(r,why){if(!r.inv)return;r.inv.forEach(function(m){var l=LS.filter(function(x){return x.id===m.lid})[0],p=l&&l.items.filter(function(x){return x.id===m.pid})[0];if(p){p.o=Math.round((p.o+m.a)*100)/100;mov("Devolución",p.n,m.a,why,r.no,m.lid)}});r.inv=null;sv("listas-perfumes-v1",LS)}
 function setS(r,ns){
@@ -977,7 +988,7 @@ function dxAgg(){var g={},o=[];P.forEach(function(r){if(!DXS[r.s])return;r.i.for
  o.forEach(function(e){var b=e.n,c=0;for(var k in e.nm)if(e.nm[k]>c){c=e.nm[k];b=k}e.n=b});
  return o.sort(function(a,b){return nk(a.n).localeCompare(nk(b.n))})}
 function dxTxt(a){var t="LISTA DE "+CFG.n.toUpperCase()+"\n"+new Date().toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})+"\n\n",s=0;
- a.forEach(function(e,i){s+=e.q;t+=(i+1)+". "+e.n+" — "+fo(e.q)+" oz\n"});return t+"\nTOTAL: "+fo(Math.round(s*100)/100)+" oz"}
+ a.forEach(function(e,i){s+=e.q;var c=rd2(e.q*(CFG.coz||0));t+=(i+1)+". "+e.n+" — "+fo(e.q)+" oz"+(c?" — "+CUR+" "+fmt(c):"")+"\n"});s=rd2(s);return t+"\nTOTAL: "+fo(s)+" oz"+(CFG.coz?"\nTOTAL A PAGAR: "+CUR+" "+fmt(rd2(s*CFG.coz)):"")}
 function dxS(){var w=mk("div"),ch=mk("div","chips"),pv=mk("div"),ft=foot(),bc=mk("button","","Copiar lista"),bw=mk("button","g","WhatsApp");
  w.appendChild(mk("div","sub","Suma las oz de todos los pedidos por perfume. Si varios clientes pidieron el mismo, sale una sola línea con el total."));
  [["Pendientes",0],["En preparación",3],["Listos",1]].forEach(function(o){var b=mk("button",DXS[o[1]]?"on":"g",o[0]);b.onclick=function(){DXS[o[1]]=!DXS[o[1]];b.className=DXS[o[1]]?"on":"g";dr()};ch.appendChild(b)});
@@ -1001,7 +1012,7 @@ function peD(r){var t=tot(r),it=r.i.filter(function(x){return x.p}).map(function
  if(r.ent)rw.push(["Entrega estimada",fdl(ymd2t(r.ent))]);if(r.me)rw.push(["Entrega",r.me]);
  var af=[];if(t.d){af.push(["Subtotal",CUR+" "+fmt(t.s)]);af.push(["Descuento","− "+CUR+" "+fmt(t.d)])}if(r.nt)af.push(["Notas",r.nt]);
  return{tt:"Pedido",no:r.no,fe:fds(r.t),rows:rw,ih:"Detalle del pedido",items:it,before:af,tot:t.s?["Total",CUR+" "+fmt(t.t)]:null,ft:"Gracias por tu compra"}}
-function liD(){var a=xAgg(),s=0;a.forEach(function(e){s+=e.o});return{tt:"Lista de pedido",no:"",fe:fdl(Date.now()),rows:[],ih:"Perfumes · "+a.length,cg:1,items:a.map(function(e){return[e.n,fo(e.o)+" oz"]}),tot:["Total",fo(Math.round(s*100)/100)+" oz"],ft:""}}
+function liD(){var a=xAgg(),t=lsum(a);return{tt:"Lista de pedido",no:"",fe:fdl(Date.now()),rows:[],ih:"Perfumes · "+a.length,cg:1,items:a.map(function(e){var c=rd2(e.o*upr(e.u));return[e.n,e.u==="cu"?fo(e.o)+" × 1/4":fo(e.o)+" oz",c?CUR+" "+fmt(c):""]}),before:t.c?[["Cantidad total",t.txt]]:[],tot:t.c?["Total a pagar",CUR+" "+fmt(t.c)]:["Total",t.txt],ft:""}}
 function ldImg(u){return new Promise(function(ok){if(!u)return ok(null);var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=u})}
 function docImg(D){return ldImg(CFG.logo).then(function(logo){
  var NI=D.items?D.items.length:0,CO=D.cg?(NI>30?3:NI>8?2:1):1,W=CO===3?1500:1080,P=84;function paint(x){
@@ -1024,16 +1035,17 @@ function docImg(D){return ldImg(CFG.logo).then(function(logo){
   var L=wrap(v,W-P*2-330);L.forEach(function(s2,i){x.fillText(s2,W-P,y+32+i*40)});y+=32+(L.length-1)*40+30;x.fillStyle=ln;x.fillRect(P,y,W-P*2,1.5);y+=18}
  (D.rows||[]).forEach(function(r){row(r[0],r[1])});
  if(D.items&&D.items.length){y+=26;F(20,"700");x.fillStyle=gold;sp((D.ih||"Detalle").toUpperCase(),P,y,5,"left");y+=20;x.fillStyle=gold;x.fillRect(P,y,W-P*2,2);y+=12;
-  if(CO>1){var gp=56,cw=(W-P*2-gp*(CO-1))/CO,nr=Math.ceil(NI/CO),cx=function(c){return P+c*(cw+gp)},r,c,k,L;
+  if(CO>1){var gp=56,cw=(W-P*2-gp*(CO-1))/CO,nr=Math.ceil(NI/CO),VW=(function(){var m=0;D.items.forEach(function(it){F(27,"600");m=Math.max(m,x.measureText(it[1]||"").width);F(22,"500");m=Math.max(m,x.measureText(it[2]||"").width)});return Math.ceil(m)+18})(),cx=function(c){return P+c*(cw+gp)},r,c,k,L;
    for(c=1;c<CO;c++){x.fillStyle=ln;x.fillRect(cx(c)-gp/2,y+6,1.5,0)}
    var y0=y;
-   for(r=0;r<nr;r++){var ml=1,cells=[];for(c=0;c<CO;c++){k=c*nr+r;if(k<NI){F(29,"400",IF);L=wrap(D.items[k][0],cw-118);cells.push([c,L,D.items[k][1]]);if(L.length>ml)ml=L.length}}
-    cells.forEach(function(q){F(29,"400",IF);x.fillStyle=ink;x.textAlign="left";q[1].forEach(function(s2,j){x.fillText(s2,cx(q[0]),y+42+j*36)});if(q[2]){F(27,"600");x.textAlign="right";x.fillText(q[2],cx(q[0])+cw,y+42)}});
+   for(r=0;r<nr;r++){var ml=1,cells=[];for(c=0;c<CO;c++){k=c*nr+r;if(k<NI){F(29,"400",IF);L=wrap(D.items[k][0],cw-VW);cells.push([c,L,D.items[k][1],D.items[k][2]]);if(L.length>ml)ml=L.length}}
+    if(cells.some(function(q){return q[3]})&&ml<2)ml=2;
+    cells.forEach(function(q){F(29,"400",IF);x.fillStyle=ink;x.textAlign="left";q[1].forEach(function(s2,j){x.fillText(s2,cx(q[0]),y+42+j*36)});if(q[2]){F(27,"600");x.textAlign="right";x.fillText(q[2],cx(q[0])+cw,y+42)}if(q[3]){F(22,"500");x.fillStyle=mut;x.textAlign="right";x.fillText(q[3],cx(q[0])+cw,y+78)}});
     y+=42+(ml-1)*36+22;if(r<nr-1)cells.forEach(function(q){x.fillStyle=ln;x.fillRect(cx(q[0]),y,cw,1.5)});y+=6}
    for(c=1;c<CO;c++){x.fillStyle=ln;x.fillRect(cx(c)-gp/2,y0+14,1.5,y-y0-20)}
   }else
-  D.items.forEach(function(it,i){F(30,"400",IF);var L=wrap(it[0],W-P*2-(it[1]?250:0));x.fillStyle=ink;x.textAlign="left";L.forEach(function(s2,j){x.fillText(s2,P,y+44+j*40)});
-   if(it[1]){F(28,"600");x.textAlign="right";x.fillText(it[1],W-P,y+44)}y+=44+(L.length-1)*40+24;if(i<D.items.length-1){x.fillStyle=ln;x.fillRect(P,y,W-P*2,1.5)}y+=8});if(D.before&&D.before.length){x.fillStyle=gold;x.fillRect(P,y,W-P*2,2);y+=26}}
+  D.items.forEach(function(it,i){F(30,"400",IF);var L=wrap(it[0],W-P*2-(it[1]?270:0));if(it[2]&&L.length<2)L.push("");x.fillStyle=ink;x.textAlign="left";L.forEach(function(s2,j){x.fillText(s2,P,y+44+j*40)});
+   if(it[1]){F(28,"600");x.fillStyle=ink;x.textAlign="right";x.fillText(it[1],W-P,y+44)}if(it[2]){F(23,"500");x.fillStyle=mut;x.textAlign="right";x.fillText(it[2],W-P,y+82)}y+=44+(L.length-1)*40+24;if(i<D.items.length-1){x.fillStyle=ln;x.fillRect(P,y,W-P*2,1.5)}y+=8});if(D.before&&D.before.length){x.fillStyle=gold;x.fillRect(P,y,W-P*2,2);y+=26}}
  (D.before||[]).forEach(function(r){row(r[0],r[1])});
  if(D.tot){y+=28;var bh=136;x.fillStyle=dk;x.beginPath();if(x.roundRect)x.roundRect(P,y,W-P*2,bh,20);else x.rect(P,y,W-P*2,bh);x.fill();
   F(20,"700");x.fillStyle=gl;sp(D.tot[0].toUpperCase(),P+40,y+bh/2+8,5,"left");F(54,"500",IF);x.fillStyle="#f3e4bd";x.textAlign="right";x.fillText(D.tot[1],W-P-40,y+bh/2+19);y+=bh+30}
@@ -1138,6 +1150,9 @@ function delP(r){
  var e=$("ts");e.innerHTML="";e.appendChild(mk("span","","Pedido de "+r.c+" borrado"+(r.cu?" (su cobro sigue en Cobros)":"")+"  "));
  if(!dev){var u=mk("button","g","Deshacer");u.style.cssText="padding:4px 10px;margin-left:6px";u.onclick=function(){if(P.indexOf(r)<0){P.splice(Math.min(ix,P.length),0,r);sv("pedidos-v1",P);lg("pedido","Pedido restaurado",r.c,r.no);rP()}e.className="toast"};e.appendChild(u)}
  e.className="toast on";clearTimeout(tmo);tmo=setTimeout(function(){e.className="toast"},6000)}
+
+function cuh(){var co=num($("acoz").value),cc=num($("accu").value),q=oz($("acuo").value)||8,e=$("acuh");if(!e)return;if(co&&cc&&q){var po=rd2(cc/q),sv0=rd2(co*q-cc);e.textContent="Por cuarto, la onza sale a "+CUR+" "+fmt(po)+(sv0>0?" · ahorras "+CUR+" "+fmt(sv0)+" por cuarto frente a "+fo(q)+" oz sueltas":"")}else e.textContent=""}
+["acoz","accu","acuo"].forEach(function(i){$(i).addEventListener("input",cuh)});
 
 applyCfg();
 
