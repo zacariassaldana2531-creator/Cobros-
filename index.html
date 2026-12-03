@@ -1021,7 +1021,7 @@ function peD(r){var t=tot(r),it=r.i.filter(function(x){return x.p}).map(function
 function liD(){var a=xAgg(),t=lsum(a);return{tt:"Lista de pedido",no:"",fe:fdl(Date.now()),rows:[],ih:"Perfumes · "+a.length,cg:1,items:a.map(function(e){var c=rd2(e.o*upr(e.u));return[e.n,e.u==="cu"?fo(e.o)+" × 1/4":fo(e.o)+" oz",c?CUR+" "+fmt(c):""]}),before:t.c?[["Cantidad total",t.txt]]:[],tot:t.c?["Total a pagar",CUR+" "+fmt(t.c)]:["Total",t.txt],ft:""}}
 function ldImg(u,co){return new Promise(function(ok){if(!u)return ok(null);var i=new Image(),dn=0,fin=function(v){if(!dn){dn=1;ok(v)}};if(co)i.crossOrigin="anonymous";i.onload=function(){fin(i)};i.onerror=function(){fin(null)};setTimeout(function(){fin(null)},8000);i.src=u})}
 function docImg(D){return Promise.all((D.grid||[]).map(function(g){return g.src?ldImg(g.src,1):Promise.resolve(null)})).then(function(ph){(D.grid||[]).forEach(function(g,i){g.im=ph[i]});return ldImg(CFG.logo)}).then(function(logo){
- var NI=D.items?D.items.length:0,CO=D.cg?(NI>30?3:NI>8?2:1):1,W=D.grid?1200:CO===3?1500:1080,P=D.grid?72:84;function paint(x){
+ var NI=D.items?D.items.length:0,CO=D.cg?(NI>30?3:NI>8?2:1):1,W=D.grid?(D.gc===4?1600:1200):CO===3?1500:1080,P=D.grid?72:84;function paint(x){
  var gold="#b08a3a",gl="#d9b968",ink="#15120e",mut="#857c6d",ln="#e4dccb",bg="#f8f4ec",dk="#0d0b09";
  function F(sz,w,f){x.font=(w||"400")+" "+sz+"px "+(f||IS)}
  function sp(t,X,Y,s,al){var w=0,i;for(i=0;i<t.length;i++)w+=x.measureText(t[i]).width+(i<t.length-1?s:0);var st=al==="center"?X-w/2:al==="right"?X-w:X;x.textAlign="left";for(i=0;i<t.length;i++){x.fillText(t[i],st,Y);st+=x.measureText(t[i]).width+s}}
@@ -1041,7 +1041,7 @@ function docImg(D){return Promise.all((D.grid||[]).map(function(g){return g.src?
   var L=wrap(v,W-P*2-330);L.forEach(function(s2,i){x.fillText(s2,W-P,y+32+i*40)});y+=32+(L.length-1)*40+30;x.fillStyle=ln;x.fillRect(P,y,W-P*2,1.5);y+=18}
  (D.rows||[]).forEach(function(r){row(r[0],r[1])});
  if(D.grid&&D.grid.length){y+=26;F(20,"700");x.fillStyle=gold;sp((D.ih||"Perfumes").toUpperCase(),P,y,5,"left");y+=20;x.fillStyle=gold;x.fillRect(P,y,W-P*2,2);y+=30;
-  var GC=3,gg=30,gw=(W-P*2-gg*(GC-1))/GC,ph=gw*.92;
+  var GC=D.gc||3,gg=30,gw=(W-P*2-gg*(GC-1))/GC,ph=gw*.92;
   for(var gi=0;gi<D.grid.length;gi+=GC){var rowI=D.grid.slice(gi,gi+GC),mh=0;
    rowI.forEach(function(g){F(25,"500",IF);g.L=wrap(g.n,gw-36).slice(0,3);mh=Math.max(mh,g.L.length)});
    var ch=ph+26+mh*31+(rowI.some(function(g){return g.c})?78:50);
@@ -1075,34 +1075,38 @@ function docImg(D){return Promise.all((D.grid||[]).map(function(g){return g.src?
  if(CFG.tel){F(22,"500");x.fillStyle=mut;sp("WHATSAPP  "+CFG.tel,W/2,y,3,"center");y+=46}
  y+=30;x.fillStyle=gold;x.fillRect(0,y,W,4);return y+4}
  var t=document.createElement("canvas");t.width=W;t.height=8;var tc=t.getContext("2d");if(!tc)throw new Error("canvas");
- var H=Math.ceil(paint(tc)),S=Math.min(2.5,Math.sqrt(15e6/(W*H)),8000/H);S=Math.max(1,Math.floor(S*100)/100);
+ var H=Math.ceil(paint(tc)),S=Math.min(2.5,Math.sqrt(15e6/(W*H)),8000/H,D.grid?4096/Math.max(W,H):9);S=Math.max(1,Math.floor(S*100)/100);
  var out=document.createElement("canvas");out.width=Math.round(W*S);out.height=Math.round(H*S);var o=out.getContext("2d");o.scale(S,S);o.imageSmoothingQuality="high";paint(o);out._H=H;return out})}
 function b64u8(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function mkPdf(cv){var jp=b64u8(cv.toDataURL("image/jpeg",0.95)),pw=540,ph=Math.round(540*cv.height/cv.width*100)/100,parts=[],len=0,off=[],enc=function(t){var a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i)&255;return a},
- add=function(x){if(typeof x==="string")x=enc(x);parts.push(x);len+=x.length},obj=function(n,body){off[n]=len;add(n+" 0 obj\n");body();add("\nendobj\n")},cs="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";
- add("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
- obj(1,function(){add("<< /Type /Catalog /Pages 2 0 R >>")});obj(2,function(){add("<< /Type /Pages /Kids [3 0 R] /Count 1 >>")});
- obj(3,function(){add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>")});
- obj(4,function(){add("<< /Type /XObject /Subtype /Image /Width "+cv.width+" /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jp.length+" >>\nstream\n");add(jp);add("\nendstream")});
- obj(5,function(){add("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream")});
- var xr=len,t="xref\n0 6\n0000000000 65535 f \n";for(var i=1;i<=5;i++)t+=("000000000"+off[i]).slice(-10)+" 00000 n \n";
- add(t+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
-function imgS(tl,D,nm,tel,ALT){var w=mk("div"),pv=mk("div","sub","Preparando imagen…"),f=foot(),bs=mk("button","","Compartir imagen"),bp=mk("button","g","Compartir PDF (máxima calidad)"),bd=mk("button","g","Guardar imagen"),file=null,pdf=null,url="",tok=0;
- var can=function(x){return !!(x&&navigator.canShare&&navigator.canShare({files:[x]}))};
+function mkPdf(cv){return mkPdfN([cv])}
+function mkPdfN(cvs){var parts=[],len=0,off=[],enc=function(t){var a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i)&255;return a},
+ add=function(x){if(typeof x==="string")x=enc(x);parts.push(x);len+=x.length},obj=function(n,body){off[n]=len;add(n+" 0 obj\n");body();add("\nendobj\n")},N=cvs.length,kids=[];
+ for(var k=0;k<N;k++)kids.push((3+k*3)+" 0 R");
+ add("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");obj(1,function(){add("<< /Type /Catalog /Pages 2 0 R >>")});obj(2,function(){add("<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+N+" >>")});
+ cvs.forEach(function(cv,k){var b=3+k*3,jp=b64u8(cv.toDataURL("image/jpeg",0.95)),pw=540,ph=Math.round(540*cv.height/cv.width*100)/100,cs="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";
+  obj(b,function(){add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 "+(b+1)+" 0 R >> >> /Contents "+(b+2)+" 0 R >>")});
+  obj(b+1,function(){add("<< /Type /XObject /Subtype /Image /Width "+cv.width+" /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jp.length+" >>\nstream\n");add(jp);add("\nendstream")});
+  obj(b+2,function(){add("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream")})});
+ var tot=3+N*3,xr=len,t="xref\n0 "+tot+"\n0000000000 65535 f \n";for(var i=1;i<tot;i++)t+=("000000000"+off[i]).slice(-10)+" 00000 n \n";
+ add(t+"trailer\n<< /Size "+tot+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
+function imgS(tl,D,nm,tel,ALT){var w=mk("div"),pv=mk("div","sub","Preparando imagen…"),f=foot(),bs=mk("button","","Compartir imagen"),bp=mk("button","g","Compartir PDF (máxima calidad)"),bd=mk("button","g","Guardar imagen"),files=[],pdf=null,urls=[],tok=0;
+ var can=function(x){return !!(x&&x.length!==0&&navigator.canShare&&navigator.canShare({files:Array.isArray(x)?x:[x]}))};
  if(ALT){var sg=mk("div","chips");[["Lista simple",0],[ALT.l,1]].forEach(function(o){var b=mk("button",o[1]===(ALT.on?1:0)?"on":"g",o[0]);b.onclick=function(){if(b.className==="on")return;[].forEach.call(sg.children,function(z){z.className="g"});b.className="on";ALT.on=o[1];go()};sg.appendChild(b)});w.appendChild(sg)}
  w.appendChild(pv);f.appendChild(bs);f.appendChild(bp);f.appendChild(bd);w.appendChild(f);sheet(tl,w);
- function go(){var my=++tok,DD=ALT&&ALT.on?ALT.f():D;bs.disabled=bp.disabled=bd.disabled=true;bs.textContent="Compartir imagen";pv.innerHTML="";pv.appendChild(mk("div","sub",ALT&&ALT.on?"Descargando las fotos de los frascos…":"Preparando imagen…"));
-  docImg(DD).then(function(cv){if(my!==tok)return;url=cv.toDataURL("image/png");var im=document.createElement("img");im.src=url;im.alt=tl;im.style.cssText="width:100%;border-radius:12px;border:1px solid var(--bd);display:block";
-   pv.innerHTML="";pv.appendChild(im);var miss=(DD.grid||[]).filter(function(g){return!g.im}).length;
-   pv.appendChild(mk("div","sub","Calidad "+cv.width+"×"+cv.height+" px. En WhatsApp toca HD antes de enviar la imagen, o envía el PDF: llega sin perder calidad."+(miss?" "+miss+" perfume(s) sin foto en la tienda salen con su código.":"")));bd.disabled=false;
-   try{file=new File([b64u8(url)],nm+".png",{type:"image/png"})}catch(e){file=null}
-   try{pdf=new File([mkPdf(cv)],nm+".pdf",{type:"application/pdf"})}catch(e){pdf=null}
-   bs.disabled=false;bp.disabled=!pdf;if(!can(file))bs.textContent="Abrir WhatsApp"},
+ function go(){var my=++tok,DL=[].concat(ALT&&ALT.on?ALT.f():D);bs.disabled=bp.disabled=bd.disabled=true;pv.innerHTML="";pv.appendChild(mk("div","sub",ALT&&ALT.on?"Descargando las fotos de los frascos…":"Preparando imagen…"));
+  DL.reduce(function(pr,DD){return pr.then(function(a){return docImg(DD).then(function(cv){a.push(cv);return a})})},Promise.resolve([])).then(function(cvs){if(my!==tok)return;
+   urls=cvs.map(function(cv){return cv.toDataURL("image/png")});pv.innerHTML="";var miss=0,N=cvs.length;DL.forEach(function(DD){(DD.grid||[]).forEach(function(g){if(!g.im)miss++})});
+   urls.forEach(function(u,i){var im=document.createElement("img");im.src=u;im.alt=tl+(N>1?" "+(i+1):"");im.style.cssText="width:100%;border-radius:12px;border:1px solid var(--bd);display:block;margin-bottom:10px";pv.appendChild(im)});
+   pv.appendChild(mk("div","sub",(N>1?N+" imágenes, una por cada 12 perfumes, para que se vean nítidas. Se comparten juntas. ":"")+"Calidad "+cvs[0].width+"×"+cvs[0].height+" px. En WhatsApp toca HD antes de enviar, o envía el PDF: llega sin perder calidad."+(miss?" "+miss+" perfume(s) sin foto en la tienda salen con su código.":"")));
+   files=[];try{urls.forEach(function(u,i){files.push(new File([b64u8(u)],nm+(N>1?"-"+(i+1):"")+".png",{type:"image/png"}))})}catch(e){files=[]}
+   try{pdf=new File([mkPdfN(cvs)],nm+".pdf",{type:"application/pdf"})}catch(e){pdf=null}
+   bs.textContent=N>1?"Compartir "+N+" imágenes":"Compartir imagen";bd.textContent=N>1?"Guardar imágenes":"Guardar imagen";
+   bd.disabled=false;bs.disabled=false;bp.disabled=!pdf;if(!can(files))bs.textContent="Abrir WhatsApp"},
    function(){if(my!==tok)return;pv.innerHTML="";pv.appendChild(mk("div","sub","Este navegador no pudo crear la imagen."+(ALT&&ALT.on?" Prueba la lista simple.":"")))})}
  go();
- bs.onclick=function(){if(can(file)){navigator.share({files:[file],title:tl}).catch(function(){})}else{toast("Guarda la imagen y adjúntala en WhatsApp");wa2(tel||"","")}};
+ bs.onclick=function(){if(can(files)){navigator.share({files:files,title:tl}).catch(function(){})}else{toast("Guarda la imagen y adjúntala en WhatsApp");wa2(tel||"","")}};
  bp.onclick=function(){if(can(pdf)){navigator.share({files:[pdf],title:tl}).catch(function(){})}else{var u=URL.createObjectURL(pdf);window.open(u,"_blank")}};
- bd.onclick=function(){var a=document.createElement("a");a.href=url;a.download=nm+".png";document.body.appendChild(a);a.click();a.remove()}}
+ bd.onclick=function(){if(can(files)){navigator.share({files:files}).catch(function(){});return}urls.forEach(function(u,i){var a=document.createElement("a");a.href=u;a.download=nm+(urls.length>1?"-"+(i+1):"")+".png";document.body.appendChild(a);a.click();a.remove()})}}
 $("xim").onclick=function(){if(!E.length){toast("La lista está vacía",1);return}imgS("Lista de perfumes",liD(),"lista-"+ymd(Date.now()),"",{l:"Con fotos de los frascos",on:0,f:liPD})};
 
 function ecD(c){var s=sal(c),ab=c.ab.filter(function(e){return!e.x}),a0=abn(c),D={tt:ab.length?"Estado de cuenta":"Factura",no:"No. "+String(c.id).slice(-6).toUpperCase(),fe:fdl(c.t),
@@ -1224,7 +1228,10 @@ $("xcat").onclick=function(){catS("l")};$("pcat").onclick=function(){catS("p")};
 var CMAP=null,CMN=0;
 function cmap(){if(CMAP&&CMN===CATS.length)return CMAP;CMAP={};CMN=CATS.length;CATS.forEach(function(c){var a=nn(cfn(c)),b=nn(c[3]);if(!CMAP[a])CMAP[a]=c;if(!CMAP[b])CMAP[b]=c;var q=qn(cfn(c));if(!CMAP[q])CMAP[q]=c});return CMAP}
 function cfind(n){var m=cmap(),c=m[nn(n)]||m[qn(n)];if(c)return c;var r=srch(n,1);if(r.length&&r[0].c.src==="cat"&&r[0].v>=.9)c=m[nn(r[0].c.t)]||m[qn(r[0].c.t)];return c||null}
-function liPD(){var D=liD(),a=xAgg();D.grid=a.map(function(e){var c=cfind(e.n),co=rd2(e.o*upr(e.u));return{n:e.n,code:c?c[0]:"",src:c?"https://maisonsaldana.com/originales/"+c[0].toLowerCase()+".webp":"",q:e.u==="cu"?fo(e.o)+" × 1/4":fo(e.o)+" oz",c:co?CUR+" "+fmt(co):""}});D.items=[];D.cg=0;return D}
+function liPD(){var D=liD(),a=xAgg(),PG=12,G;G=a.map(function(e){var c=cfind(e.n),co=rd2(e.o*upr(e.u));return{n:e.n,code:c?c[0]:"",src:c?"https://maisonsaldana.com/originales/"+c[0].toLowerCase()+".webp":"",q:e.u==="cu"?fo(e.o)+" × 1/4":fo(e.o)+" oz",c:co?CUR+" "+fmt(co):""}});
+ var sz=[],rest=G.length;while(rest>0){var take=rest<=PG+4?rest:PG;sz.push(take);rest-=take}var np=sz.length,out=[],st=0;
+ for(var i=0;i<np;i++){var last=i===np-1,en=st+sz[i];out.push({tt:D.tt,no:np>1?"Página "+(i+1)+" de "+np:"",fe:D.fe,rows:[],ih:"Perfumes · "+G.length+(np>1?" · "+(st+1)+"–"+en:""),grid:G.slice(st,en),gc:4,items:[],before:last?D.before:[],tot:last?D.tot:null,ft:last?"":"Continúa en la página "+(i+2)});st=en}
+ return out}
 
 applyCfg();
 
