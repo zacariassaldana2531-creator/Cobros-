@@ -115,7 +115,7 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 <div id="hs-c">
 <div class="lbl">Por cobrar</div>
 <div class="stats"><div><div class="tot" id="tot">RD$ 0</div><div class="sub" id="cnt"></div></div>
-<div class="cob"><div class="lbl">Cobrado</div><div class="v" id="cob">RD$ 0</div></div></div>
+<div class="cob" id="cobb" style="cursor:pointer"><div class="lbl">Cobrado</div><div class="v" id="cob">RD$ 0</div><div class="sub" id="cobs" style="font-size:11px;text-decoration:underline;text-underline-offset:3px">Reiniciar</div></div></div>
 <div class="pbar"><i id="pfill"></i></div><div class="sub" id="ppct" style="margin-top:6px"></div>
 </div>
 <div id="hs-p" style="display:none"><div class="lbl">Pedidos de perfumes</div>
@@ -595,7 +595,8 @@ function ci(c){
   h.appendChild(l)});d.appendChild(h)}
  return d}
 /* --- listas --- */
-function totC(){var t=0,k=0,c={};CU.forEach(function(a){var s=sal(a);t+=s;k+=abn(a);if(s>0)c[a.cid]=1});
+function cobK(){var k=0,r0=CFG.crst||0;CU.forEach(function(a){a.ab.forEach(function(e){if(!e.x&&e.t>=r0)k+=e.a})});return k}
+function totC(){var t=0,k=cobK(),c={};CU.forEach(function(a){var s=sal(a);t+=s;if(s>0)c[a.cid]=1});$("cobs").textContent=CFG.crst?"desde "+fds(CFG.crst)+" · reiniciar":"Reiniciar";
  $("tot").textContent=CUR+" "+fmt(t);$("cob").textContent=CUR+" "+fmt(k);$("cnt").textContent=Object.keys(c).length+" clientes con saldo";
  var al=t+k,pc=al?Math.round(k*100/al):0;$("pfill").style.width=pc+"%";$("ppct").textContent=pc+"% cobrado"}
 function rC(){totC();dlc();$("cc1").style.display=ctab===1?"block":"none";$("cc2").style.display=ctab===2?"block":"none";$("sg1").className=ctab===1?"on":"g";$("sg2").className=ctab===2?"on":"g";if(ctab===1)rC1();else rC2()}
@@ -1232,6 +1233,16 @@ function liPD(){var D=liD(),a=xAgg(),PG=12,G;G=a.map(function(e){var c=cfind(e.n
  var sz=[],rest=G.length;while(rest>0){var take=rest<=PG+4?rest:PG;sz.push(take);rest-=take}var np=sz.length,out=[],st=0;
  for(var i=0;i<np;i++){var last=i===np-1,en=st+sz[i];out.push({tt:D.tt,no:np>1?"Página "+(i+1)+" de "+np:"",fe:D.fe,rows:[],ih:"Perfumes · "+G.length+(np>1?" · "+(st+1)+"–"+en:""),grid:G.slice(st,en),gc:4,items:[],before:last?D.before:[],tot:last?D.tot:null,ft:last?"":"Continúa en la página "+(i+2)});st=en}
  return out}
+
+function cobS(){var w=mk("div"),k=cobK();
+ w.appendChild(kv("Cobrado ahora",CUR+" "+fmt(k)));w.appendChild(kv("Contando desde",CFG.crst?fd(CFG.crst):"el inicio"));
+ w.appendChild(mk("div","sub","Reiniciar pone el contador de Cobrado en cero desde este momento. No se borra ningún pago: siguen en cada cuenta, en los comprobantes y en el Historial."));
+ var f=foot(),b=mk("button","","Reiniciar a cero");
+ b.onclick=function(){if(!confirm("¿Reiniciar lo cobrado ("+CUR+" "+fmt(k)+") a cero?\n\nLos pagos no se borran."))return;CFG.crstPrev=CFG.crst||0;CFG.crst=Date.now();svCfg();lg("cobro","Cobrado reiniciado","Contador",CUR+" "+fmt(k)+" cobrado hasta "+fd(CFG.crst));shx();rC();toast("Cobrado reiniciado a cero")};
+ f.appendChild(b);
+ if(CFG.crst){var u=mk("button","g","Deshacer último reinicio");u.onclick=function(){CFG.crst=CFG.crstPrev||0;CFG.crstPrev=0;svCfg();lg("cobro","Reinicio deshecho","Contador","Vuelve a contar desde "+(CFG.crst?fd(CFG.crst):"el inicio"));shx();rC();toast("Se restauró el contador anterior")};f.appendChild(u)}
+ w.appendChild(f);sheet("Cobrado",w)}
+$("cobb").onclick=cobS;
 
 applyCfg();
 
