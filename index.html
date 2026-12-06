@@ -1205,7 +1205,7 @@ function catS(mode){var w=mk("div"),tb=mk("div","chips"),q=inp("search","Buscar 
  function sb(){var t=lsum(E);bt.innerHTML="";bt.appendChild(mk("b","",fo(t.eq)+" oz · "+E.length+" en la lista"));if(t.c)bt.appendChild(mk("div","sub",CUR+" "+fmt(t.c)))}
  function row(c){var nm=cfn(c),d=mk("div","ct"),im=document.createElement("img");im.loading="lazy";im.alt="";im.src="https://maisonsaldana.com/originales/"+c[0].toLowerCase()+".webp";
   im.onerror=function(){var ph=mk("div","ci",c[0]);d.replaceChild(ph,im)};d.appendChild(im);
-  var tx=mk("div","tx");tx.appendChild(mk("b","",nm));tx.appendChild(mk("small","",[c[1],c[0],c[5]].filter(Boolean).join(" · ")+(c[6]?"":" · agotado en tienda")));d.appendChild(tx);
+  var tx=mk("div","tx");tx.appendChild(mk("b","",nm));tx.appendChild(mk("small","",[c[1],c[0],{H:"Masculino",M:"Femenino",U:"Unisex"}[c[2]],c[5]].filter(Boolean).join(" · ")+(c[6]?"":" · agotado en tienda")));d.appendChild(tx);
   var qc=mk("div","qc");d.appendChild(qc);
   function dq(){qc.innerHTML="";if(mode==="p"){var b=mk("button","","Elegir");b.onclick=function(){$("pp").value=nm;shx();$("pq").focus()};qc.appendChild(b);return}
    var a=inL(nm),n=0;a.forEach(function(r){n=rd2(n+r.o)});
@@ -1214,12 +1214,12 @@ function catS(mode){var w=mk("div"),tb=mk("div","chips"),q=inp("search","Buscar 
    m1.onclick=function(){catAdd(nm,-1);dq();sb()};p1.onclick=function(){catAdd(nm,1);dq();sb()};qc.appendChild(m1);qc.appendChild(v);qc.appendChild(p1)}
   dq();if(mode==="p")d.onclick=function(e){if(e.target.tagName!=="BUTTON"){$("pp").value=nm;shx();$("pq").focus()}};return d}
  var LIM=60;
- function dr(){L.innerHTML="";var k=nn(q.value);CQ=q.value;var rs=CATS.filter(function(c){return(CGEN==="T"||c[2]===CGEN)&&(!k||nn(c[0]+" "+c[1]+" "+c[3]+" "+c[4]+" "+c[5]).indexOf(k)>-1||(k.length>=3&&scr(qn(q.value).split(" "),{s:nn(c[4]+" "+c[3]).split(" "),bl:nn(c[4]).split(" ").length})>.8))})
+ function dr(){L.innerHTML="";var k=nn(q.value);CQ=q.value;var rs=CATS.filter(function(c){return(CGEN==="T"||c[2]===CGEN||k)&&(!k||nn(c[0]+" "+c[1]+" "+c[3]+" "+c[4]+" "+c[5]).indexOf(k)>-1||(k.length>=3&&scr(qn(q.value).split(" "),{s:nn(c[4]+" "+c[3]).split(" "),bl:nn(c[4]).split(" ").length})>.8))})
    .sort(function(a,b){return nk(cfn(a)).localeCompare(nk(cfn(b)))});
   if(!rs.length){L.appendChild(mk("div","empty","Sin resultados"));return}
   rs.slice(0,LIM).forEach(function(c){L.appendChild(row(c))});
   if(rs.length>LIM){var mo=mk("button","g","Ver más ("+(rs.length-LIM)+")");mo.style.cssText="width:100%;margin:10px 0";mo.onclick=function(){LIM+=80;dr()};L.appendChild(mo)}
-  L.appendChild(mk("div","sub",rs.length+" perfumes"+(CATT?" · catálogo actualizado "+fds(CATT):"")))}
+  L.appendChild(mk("div","sub",rs.length+" perfumes"+(k&&CGEN!=="T"?" (la búsqueda incluye todas las categorías)":"")+" · "+CATS.length+" en el catálogo"+(CATT?" · actualizado "+fds(CATT):"")))}
  var tq=0;q.oninput=function(){clearTimeout(tq);tq=setTimeout(function(){LIM=60;dr()},150)};
  sheet(mode==="p"?"Catálogo · elegir perfume":"Catálogo Maison Saldana",w);dr();if(mode!=="p")sb();
  catLive(function(){if($("shw").style.display!=="none"&&L.isConnected)dr()})}
