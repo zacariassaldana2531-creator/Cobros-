@@ -97,6 +97,7 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 .pd6{padding:0 8px 2px}.cn{padding:9px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,16px);opacity:0;z-index:70;pointer-events:none;background:#14110d;color:#f3eee3;border:1px solid var(--g1);padding:10px 16px;border-radius:12px;font-size:14px;max-width:88%;text-align:center;transition:.25s}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast.bad{border-color:var(--bad);color:#ffd9d5}
+.hrv{margin-top:10px;padding:8px 14px;font-size:14px}
 .toast .tsb{margin-left:12px;padding:6px 12px;border-radius:9px;border:1px solid var(--g1);background:transparent;color:var(--g1);font:inherit;font-weight:600;cursor:pointer}
 .up{color:var(--ok)}.dn{color:var(--bad)}.kc{cursor:pointer}
 .rcpt{background:#fffdf9;color:#15120e;border:1px dashed #cfc6b2;border-radius:12px;padding:18px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
@@ -452,6 +453,10 @@ function hrows(){
   if(f!=="todo"&&e.tp!==f)return false;if(e.t<a0||e.t>b0)return false;
   return !q||nk(e.ev+" "+e.who+" "+e.det+" "+fd(e.t)).indexOf(q)>-1});
 }
+/* pago que saldó la cuenta de un registro "Saldado" */
+function hSal(e){var r=null;CU.forEach(function(c){if(r||sal(c)>0)return;if(e.cu&&c.id!==e.cu)return;if(!e.cu&&cname(c)!==e.who)return;
+ c.ab.forEach(function(z){if(r||z.x)return;if(e.pa?z.id===e.pa:Math.abs(z.t-e.t)<60000)r={c:c,z:z}})});
+ if(r){var l=r.c.ab.filter(function(z){return!z.x});if(l[l.length-1]!==r.z)r=null}return r}
 function rH(){
  var L=$("hl");L.innerHTML="";var rows=hrows(),last="";
  if(!rows.length)L.innerHTML='<div class="empty">No hay registros</div>';
@@ -464,6 +469,7 @@ function rH(){
   top.appendChild(x);d.appendChild(top);
   d.appendChild(mk("div","hd",e.det));
   d.appendChild(mk("div","sub",fd(e.t)+(e.imp?" · registro anterior":"")));
+  if(e.ev==="Saldado"){var rf=hSal(e);if(rf){var rb=mk("button","g hrv","↺ Revertir saldo");rb.onclick=function(){if(revC(rf.c,rf.z,true))rH()};d.appendChild(rb)}}
   L.appendChild(d);
  });
  hsH();
@@ -554,7 +560,7 @@ function payS(c){
   var sg=c.id+"|"+a,now=Date.now();if(lastPay.s===sg&&now-lastPay.t<4000){toast("Abono repetido ignorado",1);return}
   busy=true;ok.disabled=true;all.disabled=true;
   var e={id:uid(),a:a,t:now,mt:mt.value,nt:nt.value.trim()};c.ab.push(e);lastPay={s:sg,t:now};svC();
-  lg("cobro",sal(c)<=0?"Saldado":"Pago",cname(c),CUR+" "+fmt(a)+" · "+e.mt+(sal(c)<=0?" · cuenta saldada":" · saldo "+CUR+" "+fmt(sal(c))));
+  lg("cobro",sal(c)<=0?"Saldado":"Pago",cname(c),CUR+" "+fmt(a)+" · "+e.mt+(sal(c)<=0?" · cuenta saldada":" · saldo "+CUR+" "+fmt(sal(c))));H[H.length-1].cu=c.id;H[H.length-1].pa=e.id;sv("historial-v1",H);
   oc[c.id]=true;rC();rcp(c,e);
   if(sal(c)<=0)toast("Cuenta saldada",0,function(){shx();revC(c,e,false)},"Deshacer");else toast("Abono registrado")}
  ok.onclick=function(){go(mo.value)};all.onclick=function(){go(String(sal(c)))};
