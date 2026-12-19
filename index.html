@@ -97,6 +97,7 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 .pd6{padding:0 8px 2px}.cn{padding:9px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,16px);opacity:0;z-index:70;pointer-events:none;background:#14110d;color:#f3eee3;border:1px solid var(--g1);padding:10px 16px;border-radius:12px;font-size:14px;max-width:88%;text-align:center;transition:.25s}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast.bad{border-color:var(--bad);color:#ffd9d5}
+.toast .tsb{margin-left:12px;padding:6px 12px;border-radius:9px;border:1px solid var(--g1);background:transparent;color:var(--g1);font:inherit;font-weight:600;cursor:pointer}
 .up{color:var(--ok)}.dn{color:var(--bad)}.kc{cursor:pointer}
 .rcpt{background:#fffdf9;color:#15120e;border:1px dashed #cfc6b2;border-radius:12px;padding:18px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .rcpt .rh{font:600 18px Didot,"Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif;letter-spacing:.12em;text-align:center}.rcpt .rn{text-align:center;letter-spacing:.3em;margin-bottom:10px;color:#7a6a3a}
@@ -441,7 +442,7 @@ $("xbl").onclick=function(){
 };
 
 /* ===== HISTORIAL ===== */
-var HI={"Listo":"◆","Entregado":"✓","Reabierto":"↺","Pago":"$","Saldado":"✓","Pago deshecho":"↺","Pago anulado":"↺","Cuenta creada":"+","Cuenta editada":"✎","Cuenta eliminada":"✕","Cliente editado":"✎"};
+var HI={"Listo":"◆","Entregado":"✓","Reabierto":"↺","Pago":"$","Saldado":"✓","Pago deshecho":"↺","Pago anulado":"↺","Saldo revertido":"↺","Cuenta creada":"+","Cuenta editada":"✎","Cuenta eliminada":"✕","Cliente editado":"✎"};
 function dayLabel(t){var d=new Date(t),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
  if(d.toDateString()===n.toDateString())return "Hoy";if(d.toDateString()===y.toDateString())return "Ayer";return fds(t)}
 function hsH(){var h=0,k=new Date().toDateString();H.forEach(function(e){if(new Date(e.t).toDateString()===k)h++});$("hhn").textContent=H.length;$("hhh").textContent=h}
@@ -511,7 +512,9 @@ function ymd(t){var d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+
 function ymd2t(s){var t=new Date(s+"T12:00:00").getTime();return isNaN(t)?0:t}
 function sod(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
 function inP(t){var n=Date.now(),d=new Date(n);if(cper==="all")return true;if(cper==="today")return sod(t)===sod(n);if(cper==="7")return t>=sod(n)-6*864e5;return t>=new Date(d.getFullYear(),d.getMonth(),1).getTime()}
-function toast(t,bad){var e=$("ts");e.textContent=t;e.className="toast on"+(bad?" bad":"");clearTimeout(tmo);tmo=setTimeout(function(){e.className="toast"},3200)}
+function toast(t,bad,act,lb){var e=$("ts");e.textContent=t;e.className="toast on"+(bad?" bad":"");clearTimeout(tmo);
+ if(act){var b=mk("button","tsb",lb||"Deshacer");b.onclick=function(ev){ev.stopPropagation();clearTimeout(tmo);e.className="toast";act()};e.appendChild(b)}
+ tmo=setTimeout(function(){e.className="toast"},act?8000:3200)}
 function sheet(t,n){$("shh").textContent=t;var b=$("shb");b.innerHTML="";b.appendChild(n);$("shw").style.display="flex"}
 function shx(){$("shw").style.display="none"}
 $("shx").onclick=shx;$("shw").onclick=function(e){if(e.target===this)shx()};
@@ -531,6 +534,14 @@ function rcp(c,e){
  b1.onclick=function(){copy(rtxt(c,e),b1,"Copiar")};b2.onclick=function(){wa2(cof(c).tel,rtxt(c,e))};b3.onclick=function(){window.print()};
  var b4=mk("button","","Enviar como imagen");b4.onclick=function(){imgS("Comprobante",rcD(c,e),"comprobante-"+String(e.id).slice(-6).toUpperCase(),cof(c).tel)};
  f.insertBefore(b4,f.firstChild);f.appendChild(b1);f.appendChild(b2);f.appendChild(b3);w.appendChild(f);sheet("Comprobante",w)}
+/* --- revertir saldo --- */
+function revC(c,z,ask){
+ if(!z){var l=c.ab.filter(function(e){return!e.x});z=l[l.length-1]}
+ if(!z||z.x){toast("No hay pagos activos para revertir",1);return false}
+ if(ask&&!confirm("¿Revertir el saldo de "+cname(c)+"?\n\nSe anula el último pago ("+CUR+" "+fmt(z.a)+" del "+fd(z.t)+") y la cuenta vuelve a quedar con saldo de "+CUR+" "+fmt(Math.min(c.m,sal(c)+z.a))+". Queda registrado en el historial."))return false;
+ z.x=Date.now();lastPay={s:"",t:0};svC();
+ lg("cobro","Saldo revertido",cname(c),CUR+" "+fmt(z.a)+" · "+c.c+" · saldo "+CUR+" "+fmt(sal(c)));
+ if(cfs===2)cfs=3;oc[c.id]=true;rC();toast("Saldo revertido · vuelve a deber "+CUR+" "+fmt(sal(c)));return true}
 /* --- abonar --- */
 function payS(c){
  var w=mk("div"),mo=inp("text","Monto",fmt(sal(c)),{inputmode:"numeric"}),mt=sel(CFG.mp,CFG.mp[0]),nt=inp("text","Nota (opcional)");mo.oninput=function(){money(mo)};
@@ -544,7 +555,8 @@ function payS(c){
   busy=true;ok.disabled=true;all.disabled=true;
   var e={id:uid(),a:a,t:now,mt:mt.value,nt:nt.value.trim()};c.ab.push(e);lastPay={s:sg,t:now};svC();
   lg("cobro",sal(c)<=0?"Saldado":"Pago",cname(c),CUR+" "+fmt(a)+" · "+e.mt+(sal(c)<=0?" · cuenta saldada":" · saldo "+CUR+" "+fmt(sal(c))));
-  oc[c.id]=true;rC();rcp(c,e);toast(sal(c)<=0?"Cuenta saldada":"Abono registrado")}
+  oc[c.id]=true;rC();rcp(c,e);
+  if(sal(c)<=0)toast("Cuenta saldada",0,function(){shx();revC(c,e,false)},"Deshacer");else toast("Abono registrado")}
  ok.onclick=function(){go(mo.value)};all.onclick=function(){go(String(sal(c)))};
  f.appendChild(ok);f.appendChild(all);w.appendChild(f);sheet("Registrar abono",w)}
 /* --- nueva y editar cuenta --- */
@@ -584,6 +596,7 @@ function ci(c){
  if(s>0){var b=mk("button","","Abonar");b.onclick=function(){payS(c)};a.appendChild(b)}
  if(n){var bh=mk("button","g","Pagos ("+n+")");bh.onclick=function(){oc[c.id]=!oc[c.id];rC1()};a.appendChild(bh);
   var br=mk("button","g","Comprobante");br.onclick=function(){var l=c.ab.filter(function(z){return!z.x});if(l.length)rcp(c,l[l.length-1]);else toast("No hay pagos activos",1)};a.appendChild(br)}
+ if(e===2&&n){var brv=mk("button","g","↺ Revertir saldo");brv.onclick=function(){revC(c,null,true)};a.appendChild(brv)}
  if(s>0){var bw=mk("button","g","WhatsApp");bw.onclick=function(){wa2(cof(c).tel,"Hola "+cname(c)+", te escribo de "+CFG.n+". Tienes un saldo pendiente de "+CUR+" "+fmt(s)+" por "+c.c+". ¡Gracias!")};a.appendChild(bw)}
  var bim=mk("button","g","Enviar imagen");bim.onclick=function(){imgS(n?"Estado de cuenta":"Factura",ecD(c),(n?"estado-":"factura-")+String(c.id).slice(-6).toUpperCase(),cof(c).tel)};a.appendChild(bim);
  var be=mk("button","g","Editar");be.onclick=function(){editS(c)};a.appendChild(be);d.appendChild(a);
