@@ -66,7 +66,11 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 .hd{padding:0 6px 2px;font-size:14px}.item.hv .sub{padding:0 6px 4px}
 .u2{color:var(--mut);font-size:14px;padding-right:4px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:rgba(11,10,8,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--gl);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
-.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;border-radius:10px;color:#8f877a;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:6px 0;min-width:0}
+.nav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;border-radius:10px;color:#8f877a;font-size:10px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;padding:6px 0;min-width:0}.nav button span{font-size:9.5px}
+.so2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px 12px}.so2 .card{margin:0;padding:14px}.so2 .big{font-size:24px}.sow{display:flex;gap:8px;flex:1 1 100%}.sow button{flex:1}
+.sob{height:5px;border-radius:3px;background:var(--bd);margin:10px 0 6px;overflow:hidden}.sob i{display:block;height:100%;background:var(--gold)}
+.sod{margin-top:12px;padding:12px;border-radius:10px;background:rgba(168,129,44,.12);font-weight:600;text-align:center}
+.sor{display:flex;align-items:center;gap:8px;padding:4px 6px}.sor .d{flex:1;min-width:0;cursor:pointer}.sor .d b{display:block}.sor .v{font:600 18px Didot,"Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif;white-space:nowrap}
 .nav button.on{color:var(--g1)}.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 .brand small{margin-left:auto;margin-right:10px}.gear{background:transparent!important;border:0;color:#9d9586;font-size:20px;padding:0 4px;line-height:1}
@@ -127,6 +131,9 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 <div class="stats"><div><div class="tot" id="heo">0 oz</div><div class="sub" id="hen"></div></div>
 <div class="cob"><div class="lbl">Costo total</div><div class="v" id="hel">0</div></div></div></div>
 <div id="hs-i" style="display:none"><div class="lbl" id="gd"></div><div class="tot" id="gt" style="font-size:32px">Hola</div></div>
+<div id="hs-so" style="display:none"><div class="lbl">Vendido entre los dos</div>
+<div class="stats"><div><div class="tot" id="sot">RD$ 0</div><div class="sub" id="son"></div></div>
+<div class="cob"><div class="lbl" id="sogl">Ganancia</div><div class="v" id="sog">RD$ 0</div></div></div></div>
 <div id="hs-hi" style="display:none"><div class="lbl">Historial</div>
 <div class="stats"><div><div class="tot" id="hhn">0</div><div class="sub">registros</div></div>
 <div class="cob"><div class="lbl">Hoy</div><div class="v" id="hhh">0</div></div></div></div>
@@ -180,8 +187,17 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 <div id="xp" style="display:none;padding:0 14px 8px"><textarea id="xt" rows="8" placeholder="Pega aquí, un perfume por línea:&#10;1oz Versace Eros&#10;2oz Delina" style="width:100%"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="xg">Agregar al inventario</button><button class="g" id="xc">Cancelar</button></div></div>
 <div class="foot"><button class="g" id="xi">Importar perfumes</button><button class="g" id="xcp">Copiar lista</button><button class="g" id="xim">Enviar como imagen</button><button class="g" id="xmv">Movimientos</button><button class="g" id="xrv">Revisar nombres</button></div>
 </div>
+<div id="v-so" style="display:none">
+<div class="add2"><div class="sow" id="sow"></div>
+<input id="sop" placeholder="Perfume" autocomplete="off" autocorrect="off" enterkeyhint="next" style="flex:1 1 100%">
+<input id="soq" class="s" placeholder="Cant." inputmode="numeric" enterkeyhint="next"><input id="som" placeholder="Precio de cada uno" inputmode="numeric" enterkeyhint="done">
+<button id="soa" style="flex:1 1 100%">Agregar venta</button><button class="g" id="soe" style="flex:1 1 100%">+ Registrar un gasto</button></div>
+<div class="so2" id="soc"></div><div class="card" id="sod"></div>
+<div class="chips" id="sof"></div><div id="sol"></div>
+<div class="foot"><button id="sos">Enviar resumen</button><button class="g" id="sox">Cerrar cuenta y empezar otra</button><button class="g" id="soh">Cuentas cerradas</button><button class="g" id="soj">Socios y división</button></div>
+</div>
 <div id="v-hi" style="display:none">
-<div class="bar" style="padding-top:12px"><input id="hq" type="search" placeholder="Buscar nombre, perfume, fecha…"><select id="hf"><option value="todo">Todo</option><option value="pedido">Pedidos</option><option value="cobro">Cobros</option><option value="inventario">Inventario</option></select></div>
+<div class="bar" style="padding-top:12px"><input id="hq" type="search" placeholder="Buscar nombre, perfume, fecha…"><select id="hf"><option value="todo">Todo</option><option value="pedido">Pedidos</option><option value="cobro">Cobros</option><option value="inventario">Inventario</option><option value="socio">Socios</option></select></div>
 <div class="bar" style="padding-top:0"><input id="hd1" type="date" aria-label="Desde"><input id="hd2" type="date" aria-label="Hasta"></div>
 <div id="hl"></div>
 <div class="foot"><button class="g" id="hcp">Copiar historial</button><button class="g" id="bkc">Copiar respaldo</button><button class="g" id="bkr">Restaurar respaldo</button><button class="g" id="htl">Más herramientas</button></div>
@@ -213,7 +229,7 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 <div class="lock" id="lk"><b id="lt"></b><div class="sub">Ingresa tu PIN</div><input id="lp" type="password" inputmode="numeric" maxlength="6"><div class="sub" id="le" style="color:#f0746b"></div><button id="lg">Entrar</button></div>
 <div class="sheet" id="shw"><div class="pn"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="shh"></h3><button class="x" id="shx" aria-label="Cerrar">✕</button></div><div id="shb"></div></div></div>
 <div class="toast" id="ts"></div>
-<nav class="nav"><button class="on" id="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg><span>Inicio</span></button><button class="g" id="tc"><svg viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 0 2-3h11"/><circle cx="17" cy="14" r="1.2"/></svg><span>Cobros</span></button><button class="g" id="tp"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Pedidos</span></button><button class="g" id="te"><svg viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="12" rx="2"/><path d="M10 9V6h4v3M9 4h6"/></svg><span>Perfumes</span></button><button class="g" id="thi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button></nav>
+<nav class="nav"><button class="on" id="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg><span>Inicio</span></button><button class="g" id="tc"><svg viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 0 2-3h11"/><circle cx="17" cy="14" r="1.2"/></svg><span>Cobros</span></button><button class="g" id="tp"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Pedidos</span></button><button class="g" id="te"><svg viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="12" rx="2"/><path d="M10 9V6h4v3M9 4h6"/></svg><span>Perfumes</span></button><button class="g" id="tso"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c0-3.5 2.6-6 6-6s6 2.5 6 6M16 14.2c3 0 5.3 2 5.5 5.3"/></svg><span>Socios</span></button><button class="g" id="thi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button></nav>
 <script>
 var KEY="cuentas-por-cobrar-v1";
 var CFG={};try{CFG=JSON.parse(localStorage.getItem("ajustes-v1")||"{}")||{}}catch(e){}
@@ -307,15 +323,15 @@ var hideDone=true,ES=["Pendiente","Listo","Entregado"];
 function oz(v){var n=parseFloat(String(v).replace(",",".").replace(/[^\d.]/g,""));return isNaN(n)?0:Math.round(n*100)/100}
 function fo(n){return String(Math.round(n*100)/100)}
 function tab(t){
- ["i","c","p","e","hi"].forEach(function(k){
+ ["i","c","p","e","so","hi"].forEach(function(k){
   $("v-"+k).style.display=k===t?"block":"none";
   $("hs-"+k).style.display=k===t?"block":"none";
   $("t"+k).className=k===t?"on":"g";
  });
- if(t==="i")rI();else if(t==="c")rC();else if(t==="p")rP();else if(t==="e")rE();else rH();
+ if(t==="i")rI();else if(t==="c")rC();else if(t==="p")rP();else if(t==="e")rE();else if(t==="so")soR();else rH();
  window.scrollTo(0,0);
 }
-$("ti").onclick=function(){tab("i")};$("tc").onclick=function(){tab("c")};$("tp").onclick=function(){tab("p")};$("te").onclick=function(){tab("e")};$("thi").onclick=function(){tab("hi")};
+$("ti").onclick=function(){tab("i")};$("tc").onclick=function(){tab("c")};$("tp").onclick=function(){tab("p")};$("te").onclick=function(){tab("e")};$("thi").onclick=function(){tab("hi")};$("tso").onclick=function(){tab("so")};
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function dl(){dlc();var L=$("esl");L.innerHTML="";var seen={};LS.forEach(function(l){l.items.forEach(function(r){var k=r.n.toLowerCase();if(!seen[k]){seen[k]=1;var o=document.createElement("option");o.value=r.n;L.appendChild(o)}})})}
 /* ===== PEDIDOS ===== */
@@ -513,7 +529,7 @@ $("hcp").onclick=function(){
  copy(txt,$("hcp"),"Copiar historial");
 };
 
-var BK=["cuentas-por-cobrar-v1","pedidos-v1","listas-perfumes-v1","historial-v1","ajustes-v1","clientes-v2","cuentas-v2","movs-v1"];
+var BK=["cuentas-por-cobrar-v1","pedidos-v1","listas-perfumes-v1","historial-v1","ajustes-v1","clientes-v2","cuentas-v2","movs-v1","socios-v1"];
 $("bkc").onclick=function(){var o={app:"maison-saldana-cobros",fecha:Date.now()};BK.forEach(function(k){try{o[k]=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}});try{localStorage.setItem("ultimo-respaldo",String(Date.now()))}catch(e){}copy(JSON.stringify(o),$("bkc"),"Copiar respaldo")};
 $("bkr").onclick=function(){$("bkp").style.display="block";$("bkt").focus()};
 $("bkx").onclick=function(){$("bkp").style.display="none";$("bkt").value=""};
@@ -712,12 +728,13 @@ $("cexp").onclick=function(){var r=[["Fecha y hora","Cliente","Concepto","Monto"
 /* --- respaldo validado --- */
 function okR(o){
  if(!o||typeof o!=="object"||o.app!=="maison-saldana-cobros")return"Ese texto no es un respaldo de esta app";
- var ar=["pedidos-v1","listas-perfumes-v1","historial-v1","clientes-v2","cuentas-v2","cuentas-por-cobrar-v1","movs-v1"],i,v;
+ var ar=["pedidos-v1","listas-perfumes-v1","historial-v1","clientes-v2","cuentas-v2","cuentas-por-cobrar-v1","movs-v1","socios-v1"],i,v;
  for(i=0;i<ar.length;i++){v=o[ar[i]];if(v!=null&&!Array.isArray(v))return"El respaldo está dañado ("+ar[i]+")"}
  var c=o["cuentas-v2"];if(c)for(i=0;i<c.length;i++){var x=c[i];if(!x||typeof x.id!=="string"||typeof x.cid!=="string"||typeof x.m!=="number"||!Array.isArray(x.ab))return"Hay una cuenta inválida en el respaldo"}
  var k=o["clientes-v2"];if(k)for(i=0;i<k.length;i++)if(!k[i]||!k[i].id||!k[i].n)return"Hay un cliente inválido en el respaldo";
  if(o["ajustes-v1"]!=null&&typeof o["ajustes-v1"]!=="object")return"Los ajustes del respaldo son inválidos";
  var pd=o["pedidos-v1"];if(pd)for(i=0;i<pd.length;i++){var y=pd[i];if(!y||typeof y.c!=="string"||(y.i!=null&&!Array.isArray(y.i)))return"Hay un pedido inválido en el respaldo"}
+ var so=o["socios-v1"];if(so)for(i=0;i<so.length;i++){var z=so[i];if(!z||!z.id||(z.k==="c"?!z.r:typeof z.m!=="number"))return"Hay un registro de socios inválido en el respaldo"}
  var li=o["listas-perfumes-v1"];if(li)for(i=0;i<li.length;i++)if(!li[i]||!Array.isArray(li[i].items))return"Hay una lista de perfumes inválida en el respaldo";
  return""}
 $("bkg").onclick=function(){var o;try{o=JSON.parse($("bkt").value)}catch(e){toast("Ese texto no es un respaldo válido",1);return}
@@ -941,6 +958,7 @@ function hT(){var w=mk("div"),B=function(t,fn,pri){var b=mk("button",pri?"":"g",
  B("Cuentas",function(){$("cex").onclick()});B("Pagos",function(){$("cexp").onclick()});
  B("Clientes",function(){var r=[["Nombre","Teléfono","Notas","Cliente desde","Compras","Pagado","Saldo"]];CL.forEach(function(k){var t=cst(k);r.push([k.n,k.tel||"",k.nota||"",ymd(k.t),t.m,t.p,t.s])});X("clientes",r)});
  B("Pedidos",function(){var r=[["Número","Fecha","Cliente","Estado","Entrega estimada","Método","Perfumes","Subtotal","Descuento","Total","Notas"]];P.forEach(function(o){var t=tot(o);r.push([o.no,ymd(o.t),o.c,ES[o.s],o.ent||"",o.me||"",it2(o),t.s,t.d,t.t,o.nt||""])});X("pedidos",r)});
+ B("Ventas y gastos de socios",function(){var r=[["Fecha","Tipo","Socio","Detalle","Cantidad","Precio","Total","Cuenta"]];SO.forEach(function(e){if(e.k!=="c")r.push([ymd(e.t),e.k==="g"?"Gasto":"Venta",soN(e.w),e.n,e.k==="g"?"":e.q,e.m,soV(e),e.c?"Cerrada":"Abierta"])});X("socios",r)});
  B("Inventario",function(){var r=[["Lista","Perfume","Marca","Categoría","Precio venta","Oz","Stock mínimo","Estado"]];LS.forEach(function(l){l.items.forEach(function(x){r.push([l.n,x.n,x.mr||"",x.ct||"",x.pv||0,x.o,x.mn||0,BS[bst(x)]])})});X("inventario",r)});
  B("Movimientos de inventario",function(){var r=[["Fecha y hora","Tipo","Perfume","Oz","Referencia","Nota"]];MV.forEach(function(m){r.push([fd(m.t),m.tp,m.n,m.a,m.ref||"",m.nt||""])});X("movimientos",r)});
  B("Historial",function(){var r=[["Fecha y hora","Tipo","Evento","Quién","Detalle"]];H.forEach(function(e){r.push([fd(e.t),e.tp,e.ev,e.who,e.det])});X("historial",r)});
@@ -948,6 +966,68 @@ function hT(){var w=mk("div"),B=function(t,fn,pri){var b=mk("button",pri?"":"g",
  B("Respaldos automáticos",arS);B("Revisar integridad de datos",chk);
  sheet("Herramientas",w)}
 $("htl").onclick=hT;
+
+/* ===== v6: SOCIOS (ventas y ganancias entre dos) =====
+ registro: k "v" venta | "g" gasto | "c" cierre · w 0/1 socio · q cantidad · m precio o monto · c id del cierre */
+var SO=ld("socios-v1"),soW=0,soF=-1;
+if(!CFG.soc||!CFG.soc.a)CFG.soc={a:"Zacarías",b:"Monin",p:50};
+function soSv(){sv("socios-v1",SO)}
+function soN(w){return w?CFG.soc.b:CFG.soc.a}
+function soV(e){return e.k==="v"?rd2(e.q*e.m):e.m}
+function soM(v){return(v<0?"-":"")+CUR+" "+fmt(Math.abs(v))}
+function soO(){return SO.filter(function(e){return e.k!=="c"&&!e.c})}
+function soC(L,p){var r={v:[0,0],q:[0,0],g:[0,0],p:p};L.forEach(function(e){if(e.k==="v"){r.v[e.w]=rd2(r.v[e.w]+soV(e));r.q[e.w]+=e.q}else if(e.k==="g")r.g[e.w]=rd2(r.g[e.w]+e.m)});
+ r.t=rd2(r.v[0]+r.v[1]);r.gt=rd2(r.g[0]+r.g[1]);r.n=rd2(r.t-r.gt);r.a=[rd2(r.n*p/100)];r.a[1]=rd2(r.n-r.a[0]);
+ /* cada quien tiene en mano lo que vendió menos lo que gastó; d>0: el socio 0 entrega */
+ r.d=rd2(r.v[0]-r.g[0]-r.a[0]);return r}
+function soD(r,A,B){return!r.d?"Están a mano: nadie le debe a nadie.":(r.d>0?A:B)+" le entrega "+soM(Math.abs(r.d))+" a "+(r.d>0?B:A)}
+function kvr(l,v){var r=mk("div","tr");r.style.padding="7px 0";r.style.fontSize="15px";r.appendChild(mk("span","",l));r.appendChild(mk("b","",v));return r}
+function soB(r,A,B,d){d.appendChild(kvr("Vendido por los dos",soM(r.t)));d.appendChild(kvr("Gastos",r.gt?soM(-r.gt):soM(0)));d.appendChild(kvr(r.n<0?"Pérdida":"Ganancia",soM(r.n)));
+ d.appendChild(kvr("Le toca a "+A+" ("+r.p+"%)",soM(r.a[0])));d.appendChild(kvr("Le toca a "+B+" ("+rd2(100-r.p)+"%)",soM(r.a[1])));if(r.t||r.gt)d.appendChild(mk("div","sod",soD(r,A,B)))}
+function soT(L,r,A,B,tt){var t=tt+"\n"+A+" y "+B+"\n"+new Date().toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})+"\n";
+ [A,B].forEach(function(n,w){t+="\n"+n.toUpperCase()+" vendió "+soM(r.v[w])+" ("+r.q[w]+")\n";L.forEach(function(e){if(e.k==="v"&&e.w===w)t+="- "+e.q+" "+e.n+" × "+CUR+" "+fmt(e.m)+" = "+soM(soV(e))+"\n"})});
+ if(r.gt){t+="\nGASTOS\n";L.forEach(function(e){if(e.k==="g")t+="- "+e.n+" (pagó "+(e.w?B:A)+"): "+soM(e.m)+"\n"})}
+ return t+"\nTOTAL VENDIDO: "+soM(r.t)+(r.gt?"\nGASTOS: "+soM(r.gt):"")+"\n"+(r.n<0?"PÉRDIDA: ":"GANANCIA: ")+soM(r.n)+"\n"+A+" ("+r.p+"%): "+soM(r.a[0])+"\n"+B+" ("+rd2(100-r.p)+"%): "+soM(r.a[1])+"\n\n"+soD(r,A,B)}
+function soR(){var L=soO(),r=soC(L,CFG.soc.p),A=soN(0),B=soN(1),x=$("sow");
+ $("sot").textContent=soM(r.t);$("son").textContent=(r.q[0]+r.q[1])+(r.q[0]+r.q[1]===1?" perfume vendido":" perfumes vendidos");$("sogl").textContent=r.n<0?"Pérdida":"Ganancia";$("sog").textContent=soM(r.n);
+ x.innerHTML="";[0,1].forEach(function(w){var b=mk("button",soW===w?"":"g","Vendió "+soN(w));b.setAttribute("aria-pressed",soW===w);b.onclick=function(){soW=w;soR()};x.appendChild(b)});
+ x=$("soc");x.innerHTML="";[0,1].forEach(function(w){var c=mk("div","card"),pc=r.t?Math.round(r.v[w]*100/r.t):0,b=mk("div","sob"),i=mk("i");c.appendChild(mk("div","lbl2",soN(w)));c.appendChild(mk("div","big",soM(r.v[w])));i.style.width=pc+"%";b.appendChild(i);c.appendChild(b);c.appendChild(mk("div","sub",r.q[w]+(r.q[w]===1?" perfume · ":" perfumes · ")+pc+"%"));x.appendChild(c)});
+ x=$("sod");x.innerHTML="";x.appendChild(mk("div","lbl2","División de ganancias"));soB(r,A,B,x);
+ var h=mk("div","sub",r.t&&!r.gt?"Todavía no hay gastos registrados: esta ganancia es todo lo vendido.":"Se cuenta que cada quien guarda el dinero de lo que vendió.");h.style.marginTop="10px";x.appendChild(h);
+ x=$("sof");x.innerHTML="";[["Todo",-1],[A,0],[B,1],["Gastos",2]].forEach(function(o){var b=mk("button",soF===o[1]?"on":"g",o[0]);b.onclick=function(){soF=o[1];soR()};x.appendChild(b)});
+ x=$("sol");x.innerHTML="";var V=L.filter(function(e){return soF<0||(soF===2?e.k==="g":e.k==="v"&&e.w===soF)}).reverse().sort(function(a,b){return sod(b.t)-sod(a.t)}),last="";
+ if(!V.length)x.appendChild(mk("div","empty",soF===2?"No hay gastos":"Todavía no hay ventas"));
+ V.forEach(function(e){var dl=dayLabel(e.t);if(dl!==last){last=dl;x.appendChild(mk("div","dh",dl))}
+  var c=mk("div","item"),o=mk("div","sor"),d=mk("div","d"),k=mk("button","x","✕");d.appendChild(mk("b","",(e.k==="g"?"Gasto: ":e.q>1?e.q+" × ":"")+e.n));
+  d.appendChild(mk("div","sub",e.k==="g"?"Pagó "+soN(e.w):soN(e.w)+(e.q>1?" · "+soM(e.m)+" c/u":"")+" · toca para editar"));d.onclick=function(){soE(e)};
+  k.setAttribute("aria-label","Borrar");k.onclick=function(){soX(e)};o.appendChild(d);var v=mk("div","v",soM(e.k==="g"?-e.m:soV(e)));if(e.k==="g")v.style.color="var(--bad)";o.appendChild(v);o.appendChild(k);c.appendChild(o);x.appendChild(c)});
+ $("sox").style.display=L.length?"":"none";$("sos").style.display=L.length?"":"none";$("soh").style.display=SO.some(function(e){return e.k==="c"})?"":"none"}
+function soTx(e){return e.k==="g"?e.n+" · "+soM(e.m):e.q+" "+e.n+" · "+soM(soV(e))}
+function soX(e){var i=SO.indexOf(e);if(i<0)return;SO.splice(i,1);soSv();lg("socio",e.k==="g"?"Gasto borrado":"Venta borrada",soN(e.w),soTx(e));soR();toast("Borrado",0,function(){if(SO.indexOf(e)<0){SO.splice(Math.min(i,SO.length),0,e);soSv();lg("socio","Registro restaurado",soN(e.w),soTx(e));soR()}})}
+$("som").oninput=function(){money(this)};acA($("sop"));
+$("soa").onclick=function(){var n=$("sop").value.trim(),qs=$("soq").value.trim(),q=qs===""?1:num(qs),m=num($("som").value);
+ if(!(q>0)){toast("La cantidad debe ser 1 o más",1);return}if(!(m>0)){toast("Escribe el precio",1);$("som").focus();return}
+ n=n?askFix(n):"Perfume";var e={id:uid(),k:"v",w:soW,n:n,q:q,m:m,t:Date.now()};SO.push(e);soSv();lg("socio","Venta",soN(soW),soTx(e));
+ ["sop","soq","som"].forEach(function(i){$(i).value=""});soR();toast("Venta de "+soN(soW)+" agregada: "+soM(soV(e)))};
+$("som").onkeydown=function(e){if(e.key==="Enter")$("soa").onclick()};
+$("soe").onclick=function(){soE(null)};
+function soE(e){var g=!e||e.k==="g",w=mk("div"),wh=mk("select"),n=inp("text",g?"Ej. esencias, frascos, envío":"",e?e.n:""),q=inp("text","",e?String(e.q||1):"1",{inputmode:"numeric"}),m=inp("text",g?"Monto":"Precio",e?fmt(e.m):"",{inputmode:"numeric"}),t=inp("date","",ymd(e?e.t:Date.now()));
+ [0,1].forEach(function(i){var o=mk("option","",soN(i));o.value=i;wh.appendChild(o)});wh.value=e?e.w:soW;m.oninput=function(){money(m)};if(!g)acA(n);
+ w.appendChild(fld(g?"¿Quién lo pagó?":"¿Quién vendió?",wh));w.appendChild(fld(g?"¿En qué se gastó?":"Perfume",n));if(!g)w.appendChild(fld("Cantidad",q));w.appendChild(fld(g?"Monto":"Precio de cada uno",m));w.appendChild(fld("Fecha",t));
+ var f=foot(),ok=mk("button","","Guardar");ok.onclick=function(){var M=num(m.value),Q=num(q.value),T=ymd2t(t.value),N=n.value.trim();
+  if(!(M>0)){toast("El monto debe ser mayor que 0",1);return}if(!g&&!(Q>0)){toast("La cantidad debe ser 1 o más",1);return}if(!T){toast("La fecha no es válida",1);return}if(!N&&g){toast("Escribe en qué se gastó",1);return}
+  if(!g)N=N?resN(N)||N:"Perfume";var old=e?soTx(e):"";if(!e){e={id:uid(),k:"g",t:Date.now()};SO.push(e)}if(ymd(e.t)!==t.value)e.t=T;e.w=+wh.value;e.n=N;e.m=M;if(!g)e.q=Q;
+  soSv();lg("socio",old?(g?"Gasto editado":"Venta editada"):"Gasto",soN(e.w),(old?old+" → ":"")+soTx(e));shx();soR();toast("Guardado")};f.appendChild(ok);w.appendChild(f);sheet(e?(g?"Editar gasto":"Editar venta"):"Registrar gasto",w)}
+$("sos").onclick=function(){var L=soO();shr(soT(L,soC(L,CFG.soc.p),soN(0),soN(1),"CUENTA DE SOCIOS"))};
+$("sox").onclick=function(){var L=soO(),r=soC(L,CFG.soc.p);if(!L.length)return;if(!confirm("¿Cerrar esta cuenta?\n\n"+soD(r,soN(0),soN(1))+"\n\nCiérrala cuando ya se hayan repartido el dinero. Queda guardada en «Cuentas cerradas» y los totales empiezan en cero."))return;
+ var c={id:uid(),k:"c",t:Date.now(),r:{a:soN(0),b:soN(1),p:CFG.soc.p}};L.forEach(function(e){e.c=c.id});SO.push(c);soSv();lg("socio","Cuenta cerrada",soN(0)+" y "+soN(1),"Vendido "+soM(r.t)+" · ganancia "+soM(r.n)+" · "+soD(r,soN(0),soN(1)));soR();toast("Cuenta cerrada",0,function(){soZ(c)})};
+function soZ(c){SO=SO.filter(function(e){return e!==c});SO.forEach(function(e){if(e.c===c.id)delete e.c});soSv();lg("socio","Cuenta reabierta",soN(0)+" y "+soN(1),"Cerrada el "+fd(c.t));soR()}
+$("soh").onclick=function(){var w=mk("div");SO.filter(function(e){return e.k==="c"}).reverse().forEach(function(c){var L=SO.filter(function(e){return e.c===c.id}),r=soC(L,c.r.p),d=mk("div","card"),f=foot(),a=mk("button","","Enviar resumen"),b=mk("button","g","Reabrir");d.style.margin="0 0 12px";d.appendChild(mk("div","lbl2","Cerrada el "+fd(c.t)));soB(r,c.r.a,c.r.b,d);
+  a.onclick=function(){shr(soT(L,r,c.r.a,c.r.b,"CUENTA CERRADA · "+ymd(c.t)))};b.onclick=function(){if(confirm("¿Reabrir esta cuenta? Sus ventas y gastos vuelven a sumarse con los actuales.")){soZ(c);shx();toast("Cuenta reabierta")}};f.appendChild(a);f.appendChild(b);d.appendChild(f);w.appendChild(d)});sheet("Cuentas cerradas",w)};
+$("soj").onclick=function(){var w=mk("div"),a=inp("text","",soN(0)),b=inp("text","",soN(1)),p=inp("text","",String(CFG.soc.p),{inputmode:"numeric"}),h=mk("div","sub"),f=foot(),ok=mk("button","","Guardar");
+ var u=function(){var v=num(p.value);h.textContent=v>100?"No puede pasar de 100":(b.value.trim()||"El otro socio")+" recibe "+(100-v)+"%"};p.oninput=b.oninput=u;u();
+ w.appendChild(fld("Primer socio",a));w.appendChild(fld("Segundo socio",b));w.appendChild(fld("Porcentaje de la ganancia para el primer socio",p));w.appendChild(h);
+ ok.onclick=function(){var A=a.value.trim(),B=b.value.trim(),v=num(p.value);if(!A||!B){toast("Escribe los dos nombres",1);return}if(p.value.trim()===""||v>100){toast("El porcentaje va de 0 a 100",1);return}CFG.soc={a:A,b:B,p:v};svCfg();lg("socio","División cambiada",A+" y "+B,v+"% / "+(100-v)+"%");shx();soR();toast("Guardado")};f.appendChild(ok);w.appendChild(f);sheet("Socios y división",w)};
 
 /* ===== v5: NUBE (Supabase) ===== */
 var SB="https://vezxakyckvmymgjteyds.supabase.co",SK="sb_publishable_CQ26xHf8jxrif3Nx-tWuQw_nez5RLii";
@@ -957,7 +1037,7 @@ var SS=gj("sesion-v1"),SY=gj("sync-v1")||{uid:"",rev:0,h:"",t:0},APPLY=false,SBU
 function snap(){var o={};BK.forEach(function(k){var v=gj(k);if(v!=null)o[k]=v});var s=JSON.stringify(o);return{o:o,s:s}}
 function hsh(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+":"+h}
 function dirty(){return hsh(snap().s)!==SY.h}
-function hasLocal(){var o=snap().o,n=0;["cuentas-v2","pedidos-v1","clientes-v2","cuentas-por-cobrar-v1"].forEach(function(k){if(Array.isArray(o[k]))n+=o[k].length});(o["listas-perfumes-v1"]||[]).forEach(function(l){n+=(l.items||[]).length});return n>0}
+function hasLocal(){var o=snap().o,n=0;["cuentas-v2","pedidos-v1","clientes-v2","cuentas-por-cobrar-v1","socios-v1"].forEach(function(k){if(Array.isArray(o[k]))n+=o[k].length});(o["listas-perfumes-v1"]||[]).forEach(function(l){n+=(l.items||[]).length});return n>0}
 function svSY(){pj("sync-v1",SY)}
 function stat(t){SST=t;var d=$("syd"),x=$("syt");if(!d)return;
  var c={ok:"#3fae6f",pend:"#d4b05a",off:"#8f877a",err:"#e0645a",none:"#6b6457"}[t]||"#6b6457";d.style.background=c;
