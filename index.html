@@ -981,22 +981,30 @@ function soM(v){return(v<0?"-":"")+CUR+" "+fmt(Math.abs(v))}
 function soO(){return SO.filter(function(e){return e.k!=="c"&&!e.c})}
 function soC(L,p,all){var r={v:[0,0],c:[0,0],q:[0,0],g:[0,0],p:p};L.forEach(function(e){if(e.k==="v"){r.v[e.w]=rd2(r.v[e.w]+soV(e));if(all||e.pd)r.c[e.w]=rd2(r.c[e.w]+soV(e));r.q[e.w]+=e.q}else if(e.k==="g")r.g[e.w]=rd2(r.g[e.w]+e.m)});
  r.t=rd2(r.v[0]+r.v[1]);r.gt=rd2(r.g[0]+r.g[1]);r.ct=rd2(r.c[0]+r.c[1]);r.f=rd2(r.t-r.ct);r.n=rd2(r.ct-r.gt);r.a=[rd2(r.n*p/100)];r.a[1]=rd2(r.n-r.a[0]);
- /* cada quien tiene en mano lo que le han pagado menos lo que gastó; d>0: el socio 0 entrega */
- r.d=rd2(r.c[0]-r.g[0]-r.a[0]);return r}
+ /* nt: ganancia cuando paguen todo · m: de lo ya pagado, cuánto es de cada uno.
+    Primero cada quien recupera lo que invirtió (en proporción a lo que puso); lo que sobra se divide por el porcentaje. d>0: el socio 0 entrega */
+ r.nt=rd2(r.t-r.gt);r.x=[rd2(r.nt*p/100)];r.x[1]=rd2(r.nt-r.x[0]);
+ r.m=[r.n>=0?rd2(r.g[0]+r.a[0]):rd2(r.ct*r.g[0]/r.gt)];r.m[1]=rd2(r.ct-r.m[0]);r.d=rd2(r.c[0]-r.m[0]);return r}
 function soD(r,A,B){return!r.d?"Están a mano: nadie le debe a nadie.":(r.d>0?A:B)+" le entrega "+soM(Math.abs(r.d))+" a "+(r.d>0?B:A)}
 function kvr(l,v){var r=mk("div","tr");r.style.padding="7px 0";r.style.fontSize="15px";r.appendChild(mk("span","",l));r.appendChild(mk("b","",v));return r}
-function soB(r,A,B,d){d.appendChild(kvr("Vendido por los dos",soM(r.t)));d.appendChild(kvr("Pagado por los clientes",soM(r.ct)));if(r.f)d.appendChild(kvr("Falta por cobrar",soM(r.f)));d.appendChild(kvr("Gastos",r.gt?soM(-r.gt):soM(0)));d.appendChild(kvr(r.n<0?"Falta para cubrir gastos":"Ganancia (pagado menos gastos)",soM(r.n)));
- d.appendChild(kvr("Le toca a "+A+" ("+r.p+"%)",soM(r.a[0])));d.appendChild(kvr("Le toca a "+B+" ("+rd2(100-r.p)+"%)",soM(r.a[1])));if(r.ct||r.gt)d.appendChild(mk("div","sod",soD(r,A,B)))}
+function soB(r,A,B,d){var q=" ("+r.p+"%)",q2=" ("+rd2(100-r.p)+"%)",K=function(l,v,b){var x=kvr(l,v);if(b){x.style.fontWeight="700";x.style.color="var(--gold)"}d.appendChild(x)},T=function(t){var x=mk("div","lbl2",t);x.style.cssText="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)";d.appendChild(x)};
+ K("Vendido por los dos",soM(r.t));K("Gastos",r.gt?soM(-r.gt):soM(0));K(r.nt<0?"Pérdida":r.f?"Ganancia cuando paguen todo":"Ganancia",soM(r.nt),1);K((r.nt<0?"Parte de ":"Ganancia de ")+A+q,soM(r.x[0]));K((r.nt<0?"Parte de ":"Ganancia de ")+B+q2,soM(r.x[1]));
+ T(r.f?"Hasta ahora":"Dinero cobrado");K("Pagado por los clientes",soM(r.ct));if(r.f)K("Falta por cobrar",soM(r.f));
+ if(r.n<0)K("Falta para recuperar los gastos",soM(-r.n));else if(r.f)K("Ganancia ya cobrada",soM(r.n));
+ if(r.ct){K("De lo pagado, a "+A+" le toca",soM(r.m[0]));K("De lo pagado, a "+B+" le toca",soM(r.m[1]))}
+ if(r.ct||r.d)d.appendChild(mk("div","sod",soD(r,A,B)))}
 function soT(L,r,A,B,tt,all){var t=tt+"\n"+A+" y "+B+"\n"+new Date().toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})+"\n";
  [A,B].forEach(function(n,w){t+="\n"+n.toUpperCase()+" vendió "+soM(r.v[w])+" ("+r.q[w]+")\n";L.forEach(function(e){if(e.k==="v"&&e.w===w)t+="- "+e.n+": "+e.q+" × "+CUR+" "+fmt(e.m)+" = "+soM(soV(e))+(all||e.pd?" ✓ pagado":" (debe)")+"\n"})});
  if(r.gt){t+="\nGASTOS\n";L.forEach(function(e){if(e.k==="g")t+="- "+e.n+" (pagó "+(e.w?B:A)+"): "+soM(e.m)+"\n"})}
- return t+"\nTOTAL VENDIDO: "+soM(r.t)+"\nPAGADO: "+soM(r.ct)+(r.f?"\nFALTA POR COBRAR: "+soM(r.f):"")+(r.gt?"\nGASTOS: "+soM(r.gt):"")+"\n"+(r.n<0?"FALTA PARA CUBRIR GASTOS: ":"GANANCIA: ")+soM(r.n)+"\n"+A+" ("+r.p+"%): "+soM(r.a[0])+"\n"+B+" ("+rd2(100-r.p)+"%): "+soM(r.a[1])+"\n\n"+soD(r,A,B)}
+ t+="\nTOTAL VENDIDO: "+soM(r.t)+(r.gt?"\nGASTOS: "+soM(r.gt):"")+"\n"+(r.nt<0?"PÉRDIDA: ":r.f?"GANANCIA CUANDO PAGUEN TODO: ":"GANANCIA: ")+soM(r.nt)+"\n"+A+" ("+r.p+"%): "+soM(r.x[0])+"\n"+B+" ("+rd2(100-r.p)+"%): "+soM(r.x[1]);
+ t+="\n\nPAGADO HASTA AHORA: "+soM(r.ct)+(r.f?"\nFALTA POR COBRAR: "+soM(r.f):"")+(r.n<0?"\nFALTA PARA RECUPERAR LOS GASTOS: "+soM(-r.n):"");
+ if(r.ct)t+="\nDe lo pagado: "+A+" "+soM(r.m[0])+" · "+B+" "+soM(r.m[1])+"\n\n"+soD(r,A,B);return t}
 function soR(){var L=soO(),r=soC(L,CFG.soc.p),A=soN(0),B=soN(1),x=$("sow");
  $("sot").textContent=soM(r.t);$("son").textContent=(r.q[0]+r.q[1])+(r.q[0]+r.q[1]===1?" perfume vendido":" perfumes vendidos");$("sog").textContent=soM(r.ct);
  x.innerHTML="";[0,1].forEach(function(w){var b=mk("button",soW===w?"":"g","Vendió "+soN(w));b.setAttribute("aria-pressed",soW===w);b.onclick=function(){soW=w;soR()};x.appendChild(b)});
  x=$("soc");x.innerHTML="";[0,1].forEach(function(w){var c=mk("div","card"),pc=r.v[w]?Math.round(r.c[w]*100/r.v[w]):0,b=mk("div","sob"),i=mk("i");c.appendChild(mk("div","lbl2",soN(w)));c.appendChild(mk("div","big",soM(r.v[w])));i.style.width=pc+"%";b.appendChild(i);c.appendChild(b);c.insertBefore(mk("div","sub",r.q[w]===1?"1 perfume vendido":r.q[w]+" perfumes vendidos"),b);var pg=mk("div","","Pagado "+soM(r.c[w]));pg.style.cssText="color:var(--ok);font-weight:600;font-size:14px";c.appendChild(pg);c.appendChild(mk("div","sub","Le deben "+soM(rd2(r.v[w]-r.c[w]))));x.appendChild(c)});
  x=$("sod");x.innerHTML="";x.appendChild(mk("div","lbl2","División de ganancias"));soB(r,A,B,x);
- var h=mk("div","sub","Solo se divide lo que ya pagaron, y se cuenta que cada quien guarda lo que cobró."+(r.ct&&!r.gt?" Todavía no hay gastos registrados.":""));h.style.marginTop="10px";x.appendChild(h);
+ var h=mk("div","sub",(r.gt?"Primero cada quien recupera lo que puso en gastos; lo que sobra es la ganancia. ":"")+"Se cuenta que cada quien guarda lo que cobró."+(r.ct&&!r.gt?" Todavía no hay gastos registrados.":""));h.style.marginTop="10px";x.appendChild(h);
  x=$("socl");x.innerHTML="";var K=soK();Object.keys(K).sort().forEach(function(k){var o=mk("option");o.value=K[k];x.appendChild(o)});
  x=$("sof");x.innerHTML="";[["Todo",-1],[A,0],[B,1],["Por cobrar",3],["Pagado",4],["Gastos",2]].forEach(function(o){var b=mk("button",soF===o[1]?"on":"g",o[0]);b.onclick=function(){soF=o[1];soR()};x.appendChild(b)});
  x=$("sol");x.innerHTML="";var V=L.filter(function(e){return soF<0||(soF===2?e.k==="g":e.k==="v"&&(soF===3?!e.pd:soF===4?!!e.pd:e.w===soF))}).reverse().sort(function(a,b){return sod(b.t)-sod(a.t)}),last="";
@@ -1025,7 +1033,8 @@ function soE(e){var g=!e||e.k==="g",w=mk("div"),wh=mk("select"),n=inp("text",g?"
   if(!g){if(N!==e.n){N=soK()[nk(N)]||N;e.cl=1}}var old=e?soTx(e):"";if(!e){e={id:uid(),k:"g",t:Date.now()};SO.push(e)}if(ymd(e.t)!==t.value)e.t=T;e.w=+wh.value;e.n=N;e.m=M;if(!g)e.q=Q;
   soSv();lg("socio",old?(g?"Gasto editado":"Venta editada"):"Gasto",soN(e.w),(old?old+" → ":"")+soTx(e));shx();soR();toast("Guardado")};f.appendChild(ok);w.appendChild(f);sheet(e?(g?"Editar gasto":"Editar venta"):"Registrar gasto",w)}
 $("sos").onclick=function(){var L=soO();shr(soT(L,soC(L,CFG.soc.p),soN(0),soN(1),"CUENTA DE SOCIOS"))};
-$("sox").onclick=function(){var L=soO().filter(function(e){return e.k==="g"||e.pd}),nd=soO().length-L.length,r=soC(L,CFG.soc.p);if(!L.length){toast("Todavía no hay nada pagado para cerrar",1);return}if(!confirm("¿Cerrar esta cuenta?\n\n"+soD(r,soN(0),soN(1))+"\n\nCiérrala cuando ya se hayan repartido el dinero. Queda guardada en «Cuentas cerradas» y los totales empiezan en cero."+(nd?"\n\n"+(nd===1?"1 venta sin pagar pasa":nd+" ventas sin pagar pasan")+" a la cuenta nueva.":"")))return;
+$("sox").onclick=function(){var L=soO().filter(function(e){return e.k==="g"||e.pd}),nd=soO().length-L.length,r=soC(L,CFG.soc.p);if(!L.length){toast("Todavía no hay nada pagado para cerrar",1);return}
+ if(nd&&r.n<0){toast("Todavía no la cierres: faltan "+soM(-r.n)+" para recuperar los gastos",1);return}if(!confirm("¿Cerrar esta cuenta?\n\n"+soD(r,soN(0),soN(1))+"\n\nCiérrala cuando ya se hayan repartido el dinero. Queda guardada en «Cuentas cerradas» y los totales empiezan en cero."+(nd?"\n\n"+(nd===1?"1 venta sin pagar pasa":nd+" ventas sin pagar pasan")+" a la cuenta nueva.":"")))return;
  var c={id:uid(),k:"c",t:Date.now(),r:{a:soN(0),b:soN(1),p:CFG.soc.p,pg:1}};L.forEach(function(e){e.c=c.id});SO.push(c);soSv();lg("socio","Cuenta cerrada",soN(0)+" y "+soN(1),"Vendido "+soM(r.t)+" · ganancia "+soM(r.n)+" · "+soD(r,soN(0),soN(1)));soR();toast("Cuenta cerrada",0,function(){soZ(c)})};
 function soZ(c){SO=SO.filter(function(e){return e!==c});SO.forEach(function(e){if(e.c===c.id){delete e.c;if(!c.r.pg&&e.k==="v"&&!e.pd)e.pd=c.t}});soSv();lg("socio","Cuenta reabierta",soN(0)+" y "+soN(1),"Cerrada el "+fd(c.t));soR()}
 $("soh").onclick=function(){var w=mk("div");SO.filter(function(e){return e.k==="c"}).reverse().forEach(function(c){var L=SO.filter(function(e){return e.c===c.id}),al=!c.r.pg,r=soC(L,c.r.p,al),d=mk("div","card"),f=foot(),a=mk("button","","Enviar resumen"),b=mk("button","g","Reabrir");d.style.margin="0 0 12px";d.appendChild(mk("div","lbl2","Cerrada el "+fd(c.t)));soB(r,c.r.a,c.r.b,d);
